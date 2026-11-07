@@ -921,8 +921,8 @@ export default function ImageBillScannerModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4">
-          <div className="text-xs text-slate-500">
+        <div className="px-6 py-4 bg-[#F5F5F7]/90 border-t border-black/[0.06] flex items-center justify-between gap-4">
+          <div className="text-xs text-[#6E6E73]">
             Extracts Party GSTIN, HSN codes, Quantities, Taxable Rates, IGST /
             CGST+SGST, Round Off, and e-Way Bill into Tally XML.
           </div>
@@ -931,7 +931,7 @@ export default function ImageBillScannerModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer"
+              className="apple-btn-secondary px-4 py-2 text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
@@ -939,12 +939,12 @@ export default function ImageBillScannerModal({
               type="button"
               disabled={stagedImages.length === 0 || isExtracting}
               onClick={handleExtractFromStagedImages}
-              className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+              className="apple-btn-primary inline-flex items-center gap-2 px-5 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
             >
               {isExtracting ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Reading Bill Image(s) with Gemini...</span>
+                  <span>Reading Bill Image(s)...</span>
                 </>
               ) : (
                 <>

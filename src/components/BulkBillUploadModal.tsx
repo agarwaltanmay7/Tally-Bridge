@@ -595,33 +595,32 @@ export default function BulkBillUploadModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white border border-slate-200 rounded-xl max-w-6xl w-full overflow-hidden shadow-xl flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md p-4 overflow-y-auto">
+      <div className="bg-white/95 backdrop-blur-2xl border border-black/[0.08] rounded-[24px] max-w-6xl w-full overflow-hidden shadow-[0_24px_60px_-15px_rgba(0,0,0,0.2)] flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-4 border-b border-black/[0.06] flex items-center justify-between gap-4 shrink-0">
           <div>
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-[#6E6E73]">
               Multi-Company Batch Processor · Any Industry · Any GST Bill Format
             </div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Add Multiple GST Bills at Once (Bulk PDF / Image Queue &amp; Fast
-              Grid)
+            <h2 className="text-lg font-semibold text-[#1D1D1F]">
+              Add Multiple GST Bills at Once
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
+            className="apple-btn-secondary p-2 text-[#6E6E73] hover:text-[#1D1D1F] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Target Company & Batch Settings Strip */}
-        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-4 items-end shrink-0">
+        <div className="px-6 py-4 bg-[#F5F5F7]/80 border-b border-black/[0.06] grid grid-cols-1 md:grid-cols-12 gap-4 items-end shrink-0">
           <div className="md:col-span-4">
-            <label className="block text-xs font-semibold text-slate-800 mb-1">
+            <label className="block text-xs font-medium text-[#1D1D1F] mb-1">
               Target Tally Company Name (Any Company)
             </label>
             <div className="flex items-center gap-2">
@@ -631,7 +630,7 @@ export default function BulkBillUploadModal({
                 onChange={(e) => setTargetCompanyName(e.target.value)}
                 list="company-presets-list"
                 placeholder="Type any company name or leave blank for active Tally company"
-                className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                className="apple-input w-full px-3 py-1.5 text-xs bg-white"
               />
               <datalist id="company-presets-list">
                 {companies
@@ -646,7 +645,7 @@ export default function BulkBillUploadModal({
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-xs font-semibold text-slate-800 mb-1">
+            <label className="block text-xs font-medium text-[#1D1D1F] mb-1">
               Your Company GSTIN (Optional Auto-Detect)
             </label>
             <input
@@ -656,12 +655,12 @@ export default function BulkBillUploadModal({
                 setTargetCompanyGstin(e.target.value.toUpperCase())
               }
               placeholder="e.g. 27AABCA1234F1Z5"
-              className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+              className="apple-input w-full px-3 py-1.5 text-xs font-mono bg-white"
             />
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-xs font-semibold text-slate-800 mb-1">
+            <label className="block text-xs font-medium text-[#1D1D1F] mb-1">
               Voucher Type Classification
             </label>
             <select
@@ -674,7 +673,7 @@ export default function BulkBillUploadModal({
                     | 'supplier_sales'
                 )
               }
-              className="w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-300 rounded-lg"
+              className="apple-input w-full px-2.5 py-1.5 text-xs font-medium bg-white"
             >
               <option value="auto_by_company">
                 Auto-Detect (Seller=Sales, Buyer=Purchase)
@@ -685,55 +684,51 @@ export default function BulkBillUploadModal({
           </div>
 
           <div className="md:col-span-2">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-800 py-1.5 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F] py-1.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={replaceExisting}
                 onChange={(e) => setReplaceExisting(e.target.checked)}
-                className="rounded border-slate-300 text-slate-900"
+                className="rounded"
               />
-              <span>Start Fresh Batch (Replace Existing Bills)</span>
+              <span>Start Fresh Batch</span>
             </label>
           </div>
         </div>
 
-        {/* Mode Tabs */}
-        <div className="px-6 pt-3 border-b border-slate-200 flex items-center justify-between gap-4 bg-white shrink-0">
-          <div className="flex items-center gap-6 text-xs font-semibold">
+        {/* Mode Segmented Switcher */}
+        <div className="px-6 py-3 border-b border-black/[0.06] flex items-center justify-between gap-4 bg-white shrink-0">
+          <div className="apple-segmented inline-flex items-center gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('files')}
-              className={`pb-3 border-b-2 inline-flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs inline-flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'files'
-                  ? 'border-slate-900 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'apple-segment-active font-medium'
+                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
               }`}
             >
-              <Layers className="w-4 h-4" />
-              <span>
-                1. Bulk File Upload Queue (Multiple PDFs &amp; Images)
-              </span>
+              <Layers className="w-3.5 h-3.5" />
+              <span>Bulk File Queue (PDFs &amp; Photos)</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('spreadsheet')}
-              className={`pb-3 border-b-2 inline-flex items-center gap-2 cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs inline-flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === 'spreadsheet'
-                  ? 'border-slate-900 text-slate-900'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                  ? 'apple-segment-active font-medium'
+                  : 'text-[#6E6E73] hover:text-[#1D1D1F]'
               }`}
             >
-              <Table2 className="w-4 h-4" />
-              <span>
-                2. Fast Multi-Bill Spreadsheet Entry ({quickRows.length} Bills)
-              </span>
+              <Table2 className="w-3.5 h-3.5" />
+              <span>Fast Multi-Bill Grid ({quickRows.length} Bills)</span>
             </button>
           </div>
 
-          <div className="pb-2 text-[11px] text-slate-500 hidden sm:block">
-            Tip: Provide your Company Name or GSTIN above so Sales vs. Purchase
-            is auto-detected per bill.
+          <div className="text-[11px] text-[#86868B] hidden sm:block">
+            Provide your Company Name or GSTIN above so Sales vs. Purchase is
+            auto-detected per bill.
           </div>
         </div>
 
@@ -1253,12 +1248,12 @@ export default function BulkBillUploadModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-4 shrink-0">
-          <div className="text-xs text-slate-600 flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-slate-500" />
+        <div className="px-6 py-4 bg-[#F5F5F7]/90 border-t border-black/[0.06] flex items-center justify-between gap-4 shrink-0">
+          <div className="text-xs text-[#6E6E73] flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-[#0071E3]" />
             <span>
               Target Tally XML Company:{' '}
-              <strong className="text-slate-900 font-mono">
+              <strong className="text-[#1D1D1F] font-mono">
                 {targetCompanyName.trim() ||
                   'Any Open Tally Company (Universal)'}
               </strong>
@@ -1269,7 +1264,7 @@ export default function BulkBillUploadModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer"
+              className="apple-btn-secondary px-4 py-2 text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
@@ -1282,7 +1277,7 @@ export default function BulkBillUploadModal({
                 <button
                   type="button"
                   onClick={handleCommitExtractedBatch}
-                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
+                  className="apple-btn-primary inline-flex items-center gap-2 px-5 py-2 text-xs font-medium cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
@@ -1295,7 +1290,7 @@ export default function BulkBillUploadModal({
                   type="button"
                   disabled={queuedFiles.length === 0 || isProcessingBatch}
                   onClick={handleRunBatchExtraction}
-                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 rounded-lg cursor-pointer"
+                  className="apple-btn-primary inline-flex items-center gap-2 px-5 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${
@@ -1313,7 +1308,7 @@ export default function BulkBillUploadModal({
               <button
                 type="button"
                 onClick={handleCommitSpreadsheetRows}
-                className="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
+                className="apple-btn-primary inline-flex items-center gap-2 px-5 py-2 text-xs font-medium cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>

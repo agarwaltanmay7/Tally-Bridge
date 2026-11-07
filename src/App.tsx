@@ -182,7 +182,6 @@ export default function App() {
   }, [tallyConfig]);
 
   // Automatically discover all distinct companies/parties present across uploaded bills
-  // so the user can pick ANY company found in their bills in 1 click!
   const allAvailableCompanies = useMemo(() => {
     const map = new Map<string, CompanyProfile>();
     for (const c of companies) {
@@ -381,7 +380,6 @@ export default function App() {
     return generateTallyPrimeXml(invoicesForXml, tallyConfig, xmlExportMode);
   }, [invoicesForXml, tallyConfig, xmlExportMode]);
 
-  // Select or switch target company and auto-classify invoices (Seller=Sales, Buyer=Purchase)
   const handleSelectCompanyProfile = (companyId: string) => {
     setActiveCompanyId(companyId);
     const found = allAvailableCompanies.find((c) => c.id === companyId);
@@ -436,7 +434,6 @@ export default function App() {
       defaultRole: 'auto_by_company',
     }));
 
-    // Reclassify any loaded bills that match this company
     setInvoices((prev) =>
       prev.map((inv) => ({
         ...inv,
@@ -975,9 +972,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-6 py-3.5 bg-white border-b border-slate-200">
+    <div className="min-h-screen flex flex-col bg-[#F5F5F7] text-[#1D1D1F]">
+      {/* Apple Frosted Glass Global Top Bar (Strict 3-Zone Contract) */}
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-8 px-6 py-3 bg-white/75 backdrop-blur-2xl backdrop-saturate-180 border-b border-black/[0.06]">
         {/* Zone 1: Single text element wordmark */}
         <a
           href="#top"
@@ -985,20 +982,20 @@ export default function App() {
             e.preventDefault();
             setActiveSection('invoices');
           }}
-          className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          className="text-lg font-semibold tracking-[-0.024em] text-[#1D1D1F] whitespace-nowrap shrink-0"
         >
           TallyBridge
         </a>
 
-        {/* Zone 2: 5 concise single-line text navigation links */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        {/* Zone 2: Apple Segmented Control Navigation (5 single-line items) */}
+        <nav className="hidden md:flex items-center apple-segmented">
           <button
             type="button"
             onClick={() => setActiveSection('invoices')}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeSection === 'invoices'
-                ? 'border-slate-900 text-slate-900 font-semibold'
-                : 'border-transparent hover:text-slate-900'
+                ? 'apple-segment-active font-medium'
+                : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
             Invoice Register
@@ -1006,10 +1003,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveSection('inspector')}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeSection === 'inspector'
-                ? 'border-slate-900 text-slate-900 font-semibold'
-                : 'border-transparent hover:text-slate-900'
+                ? 'apple-segment-active font-medium'
+                : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
             Bill Inspector
@@ -1017,10 +1014,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveSection('audit')}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeSection === 'audit'
-                ? 'border-slate-900 text-slate-900 font-semibold'
-                : 'border-transparent hover:text-slate-900'
+                ? 'apple-segment-active font-medium'
+                : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
             CA Audit &amp; 2B
@@ -1028,10 +1025,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveSection('mapping')}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeSection === 'mapping'
-                ? 'border-slate-900 text-slate-900 font-semibold'
-                : 'border-transparent hover:text-slate-900'
+                ? 'apple-segment-active font-medium'
+                : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
             Ledger Mapping
@@ -1039,23 +1036,23 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveSection('xml')}
-            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+            className={`px-3.5 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeSection === 'xml'
-                ? 'border-slate-900 text-slate-900 font-semibold'
-                : 'border-transparent hover:text-slate-900'
+                ? 'apple-segment-active font-medium'
+                : 'text-[#6E6E73] hover:text-[#1D1D1F]'
             }`}
           >
             XML &amp; Guide
           </button>
         </nav>
 
-        {/* Zone 3: 1 primary action */}
+        {/* Zone 3: 1 primary Apple Blue Pill CTA */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             disabled={invoicesForXml.length === 0}
             onClick={() => handleDownloadXml()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="apple-btn-primary inline-flex items-center gap-2 px-4 py-1.5 text-xs font-medium disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Tally XML ({invoicesForXml.length})</span>
@@ -1079,38 +1076,35 @@ export default function App() {
               processMultipleFilesDirectly(e.dataTransfer.files);
             }
           }}
-          className={`bg-white border rounded-xl p-5 transition-colors ${
+          className={`apple-card p-6 sm:p-7 transition-all ${
             isDraggingOverTop
-              ? 'border-emerald-600 bg-emerald-50/30'
-              : 'border-slate-200'
+              ? 'ring-2 ring-[#0071E3] bg-[#0071E3]/[0.02]'
+              : ''
           }`}
         >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span>Multi-Company Tally Prime XML Converter</span>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#6E6E73]">
+                <span>Tally Prime XML Studio</span>
                 <span aria-hidden="true">·</span>
-                <span>Bulk PDF &amp; Image Bill Reader</span>
+                <span>Multi-Company &amp; Bulk Bill Engine</span>
                 <span aria-hidden="true">·</span>
                 <span>Double-Entry Verified</span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.025em] text-[#1D1D1F] leading-tight">
                 {tallyConfig.companyName.trim()
-                  ? `${tallyConfig.companyName.trim()} — GST Bills to Tally XML`
-                  : 'Universal GST Sales & Purchase Bills to Tally Prime XML'}
+                  ? `${tallyConfig.companyName.trim()}`
+                  : 'GST Bills to Tally Prime XML.'}
               </h1>
-              <p className="text-sm text-slate-600">
-                Upload single or multiple GST bills (PDFs, multi-page PDFs, or
-                camera photos) for{' '}
-                <span className="font-semibold text-slate-800">
-                  any company
-                </span>
-                . Switch target companies below to auto-classify Sales vs.
-                Purchase vouchers and export ready-to-import Tally Prime XML.
+              <p className="text-sm text-[#6E6E73] leading-relaxed">
+                Drop single or multiple GST invoices (PDFs or photos) for{' '}
+                <span className="font-medium text-[#1D1D1F]">any company</span>.
+                Switch companies below to auto-classify Sales vs. Purchase
+                vouchers and export ready-to-import Tally Prime XML.
               </p>
             </div>
 
-            {/* Bulk Upload & Scanner Action Controls */}
+            {/* Apple Pill Action Controls */}
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <input
                 ref={fileInputRef}
@@ -1125,7 +1119,7 @@ export default function App() {
                 type="button"
                 disabled={isExtracting}
                 onClick={() => setIsBulkModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="apple-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>Bulk Upload Multiple Bills</span>
@@ -1135,13 +1129,11 @@ export default function App() {
                 type="button"
                 disabled={isExtracting}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="apple-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>
-                  {isExtracting
-                    ? 'Extracting Bills...'
-                    : 'Quick Upload Files'}
+                  {isExtracting ? 'Extracting Bills...' : 'Quick Upload Files'}
                 </span>
               </button>
 
@@ -1149,7 +1141,7 @@ export default function App() {
                 type="button"
                 disabled={isExtracting}
                 onClick={() => setIsImageScannerOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="apple-btn-dark inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>Scan Bill Photo</span>
@@ -1158,7 +1150,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleStartFreshCompanyWorkspace}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="apple-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                 title="Clear existing bills and start a fresh batch for a new company"
               >
                 <FolderPlus className="w-3.5 h-3.5" />
@@ -1168,23 +1160,23 @@ export default function App() {
           </div>
 
           {/* Multi-Company Switcher & Accounting Perspective Bar */}
-          <div className="mt-5 pt-4 border-t border-slate-200 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                <Building2 className="w-4 h-4 text-slate-600" />
-                <span>Target Tally Company:</span>
+          <div className="mt-5 apple-subcard p-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#1D1D1F] pl-1">
+                <Building2 className="w-4 h-4 text-[#0071E3]" />
+                <span>Company:</span>
               </div>
 
               <select
                 value={activeCompanyId}
                 onChange={(e) => handleSelectCompanyProfile(e.target.value)}
                 aria-label="Select Target Tally Company"
-                className="px-3 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-slate-900"
+                className="px-3 py-1.5 text-xs font-medium bg-white border border-black/[0.08] rounded-xl text-[#1D1D1F] shadow-2xs focus:outline-none focus:border-[#0071E3]"
               >
                 {allAvailableCompanies.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
-                    {c.gstin ? ` — GSTIN: ${c.gstin}` : ''}
+                    {c.gstin ? ` (${c.gstin})` : ''}
                   </option>
                 ))}
               </select>
@@ -1199,75 +1191,73 @@ export default function App() {
                     companyName: val,
                   }));
                 }}
-                placeholder="Or type any Tally Company Name (<SVCURRENTCOMPANY>)"
-                className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 w-64"
+                placeholder="Or type any Tally Company Name..."
+                className="px-3 py-1.5 text-xs bg-white border border-black/[0.08] rounded-xl text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:border-[#0071E3] w-60"
               />
 
               <button
                 type="button"
                 onClick={() => setIsAddingCompany((prev) => !prev)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                className="apple-btn-secondary inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Company Profile</span>
+                <span>Add Company</span>
               </button>
 
               {(tallyConfig.companyName.trim() ||
                 tallyConfig.companyGstin?.trim()) && (
-                <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-xs text-[#6E6E73] pl-1 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={filterByActiveCompany}
                     onChange={(e) =>
                       setFilterByActiveCompany(e.target.checked)
                     }
-                    className="rounded border-slate-300 text-slate-900"
+                    className="rounded"
                   />
-                  <span>Show only bills for this company</span>
+                  <span>Filter to this company</span>
                 </label>
               )}
             </div>
 
-            {/* Accounting Role Segmented Control */}
+            {/* Apple Segmented Accounting Role Control */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-slate-500">
-                Voucher Perspective:
-              </span>
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
+              <span className="text-xs text-[#6E6E73]">Perspective:</span>
+              <div className="apple-segmented inline-flex items-center">
                 <button
                   type="button"
                   onClick={() => handleSwitchAllVoucherType('Purchase')}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     tallyConfig.defaultRole === 'buyer_purchase'
-                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'apple-segment-active font-medium'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                   }`}
                 >
-                  Book as Purchase (Buyer)
+                  Purchase (Buyer)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSwitchAllVoucherType('Sales')}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     tallyConfig.defaultRole === 'supplier_sales'
-                      ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'apple-segment-active font-medium'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                   }`}
                 >
-                  Book as Sales (Seller)
+                  Sales (Seller)
                 </button>
                 {(tallyConfig.companyName.trim() ||
                   tallyConfig.companyGstin?.trim()) && (
                   <button
                     type="button"
                     onClick={handleAutoDetectAllVouchersByCompany}
-                    className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-3 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       tallyConfig.defaultRole === 'auto_by_company'
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'apple-segment-active font-medium'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                     }`}
                   >
-                    Auto-Classify for Company
+                    Auto-Classify
                   </button>
                 )}
               </div>
@@ -1278,10 +1268,10 @@ export default function App() {
           {isAddingCompany && (
             <form
               onSubmit={handleCreateCustomCompany}
-              className="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+              className="mt-4 apple-subcard p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
             >
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-[#6E6E73] mb-1">
                   Company Name in Tally Prime *
                 </label>
                 <input
@@ -1290,11 +1280,11 @@ export default function App() {
                   value={newCompanyName}
                   onChange={(e) => setNewCompanyName(e.target.value)}
                   placeholder="e.g. Shree Balaji Traders Pvt Ltd"
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-1.5 text-xs bg-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-[#6E6E73] mb-1">
                   Company GSTIN (For Auto Sales/Purchase)
                 </label>
                 <input
@@ -1304,11 +1294,11 @@ export default function App() {
                     setNewCompanyGstin(e.target.value.toUpperCase())
                   }
                   placeholder="e.g. 07AABCS1429B1Z1"
-                  className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-1.5 text-xs font-mono bg-white"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-[#6E6E73] mb-1">
                   Company State
                 </label>
                 <input
@@ -1316,20 +1306,20 @@ export default function App() {
                   value={newCompanyState}
                   onChange={(e) => setNewCompanyState(e.target.value)}
                   placeholder="e.g. Delhi"
-                  className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-1.5 text-xs bg-white"
                 />
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer"
+                  className="apple-btn-primary px-4 py-1.5 text-xs font-medium cursor-pointer"
                 >
-                  Save &amp; Switch Company
+                  Save &amp; Switch
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsAddingCompany(false)}
-                  className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="apple-btn-secondary px-3 py-1.5 text-xs font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1339,74 +1329,74 @@ export default function App() {
 
           {/* Extraction Progress or Error Banner */}
           {isExtracting && (
-            <div className="mt-4 flex items-center gap-3 px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
-              <RefreshCw className="w-4 h-4 animate-spin text-slate-900 shrink-0" />
+            <div className="mt-4 flex items-center gap-3 px-4 py-3 bg-[#0071E3]/[0.06] border border-[#0071E3]/20 rounded-2xl text-xs text-[#1D1D1F]">
+              <RefreshCw className="w-4 h-4 animate-spin text-[#0071E3] shrink-0" />
               <span className="font-medium">{extractionStatus}</span>
             </div>
           )}
 
           {extractionError && (
-            <div className="mt-4 flex items-center justify-between gap-3 px-4 py-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800">
+            <div className="mt-4 flex items-center justify-between gap-3 px-4 py-3 bg-[#FF3B30]/[0.08] border border-[#FF3B30]/20 rounded-2xl text-xs text-[#FF3B30]">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{extractionError}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setExtractionError(null)}
-                className="text-xs font-semibold underline hover:text-red-950 whitespace-nowrap shrink-0"
+                className="text-xs font-semibold underline whitespace-nowrap shrink-0"
               >
                 Dismiss
               </button>
             </div>
           )}
 
-          {/* 4-Column Financial KPI Strip */}
-          <div className="mt-5 pt-5 border-t border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <div>
-              <div className="text-xs text-slate-500">
-                Selected Vouchers for XML Export
+          {/* 4-Column Apple Card Financial KPI Strip */}
+          <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="apple-subcard p-4">
+              <div className="text-xs text-[#6E6E73]">
+                Selected Vouchers for XML
               </div>
-              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#1D1D1F]">
                 {summaryMetrics.count} / {companyScopedInvoices.length} Bills
               </div>
-              <div className="mt-0.5 text-xs text-slate-500 font-mono tabular-nums">
+              <div className="mt-0.5 text-[11px] text-[#86868B] font-mono tabular-nums">
                 Total Quantity: {summaryMetrics.totalQty} Units
               </div>
             </div>
 
-            <div>
-              <div className="text-xs text-slate-500">Total Taxable Value</div>
-              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+            <div className="apple-subcard p-4">
+              <div className="text-xs text-[#6E6E73]">Total Taxable Value</div>
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#1D1D1F]">
                 {formatINR(summaryMetrics.totalTaxable)}
               </div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-0.5 text-[11px] text-[#86868B]">
                 Across {summaryMetrics.distinctHsnCount || 1} Distinct HSN/SAC{' '}
                 {summaryMetrics.distinctHsnCount === 1 ? 'Code' : 'Codes'}
               </div>
             </div>
 
-            <div>
-              <div className="text-xs text-slate-500">
+            <div className="apple-subcard p-4">
+              <div className="text-xs text-[#6E6E73]">
                 Total GST Tax (IGST / CGST+SGST)
               </div>
-              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#1D1D1F]">
                 {formatINR(summaryMetrics.totalTax)}
               </div>
-              <div className="mt-0.5 text-xs text-slate-500">
+              <div className="mt-0.5 text-[11px] text-[#86868B]">
                 {summaryMetrics.interStateCount} Inter-State ·{' '}
                 {summaryMetrics.intraStateCount} Intra-State
               </div>
             </div>
 
-            <div>
-              <div className="text-xs text-slate-500">
+            <div className="apple-subcard p-4">
+              <div className="text-xs text-[#6E6E73]">
                 Grand Total Invoice Amount
               </div>
-              <div className="mt-1 text-xl font-bold font-mono tabular-nums text-emerald-700">
+              <div className="mt-1 text-xl font-semibold font-mono tabular-nums text-[#1D8348]">
                 {formatINR(summaryMetrics.totalGrand)}
               </div>
-              <div className="mt-0.5 text-xs text-slate-500 truncate">
+              <div className="mt-0.5 text-[11px] text-[#86868B] truncate">
                 Target:{' '}
                 {tallyConfig.companyName.trim() || 'Active Tally Company'}
               </div>
@@ -1415,7 +1405,7 @@ export default function App() {
         </section>
 
         {/* Mobile Section Switcher */}
-        <div className="flex md:hidden items-center gap-1 p-1 bg-slate-200/70 rounded-lg overflow-x-auto">
+        <div className="flex md:hidden items-center apple-segmented overflow-x-auto">
           {(
             [
               ['invoices', 'Register'],
@@ -1429,10 +1419,10 @@ export default function App() {
               key={key}
               type="button"
               onClick={() => setActiveSection(key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 text-xs whitespace-nowrap shrink-0 ${
                 activeSection === key
-                  ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                  : 'text-slate-600'
+                  ? 'apple-segment-active font-medium'
+                  : 'text-[#6E6E73]'
               }`}
             >
               {label}
@@ -1443,15 +1433,15 @@ export default function App() {
         {/* SECTION 1: INVOICE REGISTER + QUICK INSPECTOR */}
         {activeSection === 'invoices' && (
           <div className="space-y-6">
-            <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <section className="apple-card overflow-hidden">
               {/* Table Toolbar */}
-              <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="px-6 py-4 border-b border-black/[0.06] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-3">
-                  {/* Interactive Filter Tabs */}
-                  <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                  {/* Apple Segmented Filter Tabs */}
+                  <div className="apple-segmented inline-flex items-center">
                     {(
                       [
-                        ['ALL', `All Bills (${companyScopedInvoices.length})`],
+                        ['ALL', `All (${companyScopedInvoices.length})`],
                         [
                           'Purchase',
                           `Purchase (${
@@ -1474,10 +1464,10 @@ export default function App() {
                         key={tabValue}
                         type="button"
                         onClick={() => setVoucherFilter(tabValue)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`px-3 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                           voucherFilter === tabValue
-                            ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'apple-segment-active font-medium'
+                            : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                         }`}
                       >
                         {label}
@@ -1485,15 +1475,15 @@ export default function App() {
                     ))}
                   </div>
 
-                  {/* Search Input */}
+                  {/* Apple Spotlight-style Search Input */}
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search Inv No, Any Company, GSTIN, EWB..."
-                      className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 w-64"
+                      placeholder="Search Inv No, Company, GSTIN..."
+                      className="apple-input pl-8 pr-3 py-1.5 text-xs w-64"
                     />
                   </div>
                 </div>
@@ -1502,7 +1492,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleAddBlankManualBill}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="apple-btn-secondary inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Blank Bill</span>
@@ -1511,7 +1501,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setIsBulkModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="apple-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Layers className="w-3.5 h-3.5" />
                     <span>Add Multiple Bills</span>
@@ -1523,10 +1513,10 @@ export default function App() {
                     onClick={() =>
                       exportCaAuditWorkingPaperCsv(invoicesForXml)
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="apple-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5" />
-                    <span>Export CA Excel / CSV</span>
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#1D8348]" />
+                    <span>Export CA CSV</span>
                   </button>
 
                   {invoices.length > 0 ? (
@@ -1536,15 +1526,15 @@ export default function App() {
                         setInvoices([]);
                         setActiveInvoiceId('');
                       }}
-                      className="px-3 py-1.5 text-xs font-medium text-red-700 hover:text-red-900 border border-red-200 rounded-lg hover:bg-red-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="apple-btn-secondary px-3.5 py-1.5 text-xs font-medium text-[#FF3B30] whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Clear All Bills
+                      Clear All
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={handleResetPreloaded}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="apple-btn-secondary px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Load Demo Bills
                     </button>
@@ -1553,20 +1543,20 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveSection('xml')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="apple-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Code2 className="w-3.5 h-3.5" />
-                    <span>Inspect Tally XML</span>
+                    <span>Inspect XML</span>
                   </button>
                 </div>
               </div>
 
-              {/* High-Density Financial Data Grid */}
+              {/* Apple Numbers-Inspired Financial Data Grid */}
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold text-slate-500">
-                      <th className="py-2.5 pl-5 pr-2 w-10">
+                    <tr className="border-b border-black/[0.06] bg-[#F5F5F7]/70 text-[11px] font-medium text-[#6E6E73]">
+                      <th className="py-3 pl-6 pr-2 w-10">
                         <input
                           type="checkbox"
                           checked={
@@ -1587,51 +1577,51 @@ export default function App() {
                             );
                           }}
                           aria-label="Select all visible invoices"
-                          className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                          className="rounded cursor-pointer"
                         />
                       </th>
-                      <th className="py-2.5 px-3">Invoice No.</th>
-                      <th className="py-2.5 px-3">Date</th>
-                      <th className="py-2.5 px-3">Voucher Type</th>
-                      <th className="py-2.5 px-3">
+                      <th className="py-3 px-3">Invoice No.</th>
+                      <th className="py-3 px-3">Date</th>
+                      <th className="py-3 px-3">Voucher Type</th>
+                      <th className="py-3 px-3">
                         Seller &rarr; Buyer (Tally Party Ledger)
                       </th>
-                      <th className="py-2.5 px-3">e-Way Bill &amp; Vehicle</th>
-                      <th className="py-2.5 px-3 text-right">Qty</th>
-                      <th className="py-2.5 px-3 text-right">Taxable Value</th>
-                      <th className="py-2.5 px-3 text-right">GST Tax</th>
-                      <th className="py-2.5 px-3 text-right">R/off</th>
-                      <th className="py-2.5 px-3 text-right">Invoice Total</th>
-                      <th className="py-2.5 pl-3 pr-5 text-right">Actions</th>
+                      <th className="py-3 px-3">e-Way Bill &amp; Vehicle</th>
+                      <th className="py-3 px-3 text-right">Qty</th>
+                      <th className="py-3 px-3 text-right">Taxable Value</th>
+                      <th className="py-3 px-3 text-right">GST Tax</th>
+                      <th className="py-3 px-3 text-right">R/off</th>
+                      <th className="py-3 px-3 text-right">Invoice Total</th>
+                      <th className="py-3 pl-3 pr-6 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200 text-xs">
+                  <tbody className="divide-y divide-black/[0.05] text-xs">
                     {filteredInvoices.length === 0 ? (
                       <tr>
                         <td
                           colSpan={12}
-                          className="py-12 text-center text-slate-500"
+                          className="py-14 text-center text-[#6E6E73]"
                         >
                           <div className="max-w-md mx-auto space-y-3">
-                            <p className="font-semibold text-slate-800">
+                            <p className="font-semibold text-[#1D1D1F] text-sm">
                               No GST invoices in the current view
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[#6E6E73]">
                               Upload multiple PDF or image bills for any company,
                               add manual rows, or load the sample dataset.
                             </p>
-                            <div className="flex items-center justify-center gap-2 pt-1">
+                            <div className="flex items-center justify-center gap-2.5 pt-1">
                               <button
                                 type="button"
                                 onClick={() => setIsBulkModalOpen(true)}
-                                className="px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer"
+                                className="apple-btn-primary px-4 py-2 text-xs font-medium cursor-pointer"
                               >
                                 Bulk Upload Bills for Any Company
                               </button>
                               <button
                                 type="button"
                                 onClick={handleResetPreloaded}
-                                className="px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                                className="apple-btn-secondary px-4 py-2 text-xs font-medium cursor-pointer"
                               >
                                 Load Sample 10 Bills
                               </button>
@@ -1656,12 +1646,12 @@ export default function App() {
                             onClick={() => setActiveInvoiceId(inv.id)}
                             className={`transition-colors cursor-pointer ${
                               isSelectedRow
-                                ? 'bg-slate-100/90'
-                                : 'hover:bg-slate-50'
+                                ? 'bg-[#0071E3]/[0.07]'
+                                : 'hover:bg-[#F5F5F7]/70'
                             }`}
                           >
                             <td
-                              className="py-2.5 pl-5 pr-2"
+                              className="py-3 pl-6 pr-2"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <input
@@ -1678,22 +1668,22 @@ export default function App() {
                                   );
                                 }}
                                 aria-label={`Select invoice ${inv.invoiceNumber}`}
-                                className="rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer"
+                                className="rounded cursor-pointer"
                               />
                             </td>
-                            <td className="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono font-semibold text-[#1D1D1F] whitespace-nowrap">
                               {inv.invoiceNumber}
                               {inv.sourcePageNumber && (
-                                <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                                <span className="ml-1.5 text-[11px] font-normal text-[#86868B]">
                                   · Pg {inv.sourcePageNumber}
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono tabular-nums text-[#6E6E73] whitespace-nowrap">
                               {inv.invoiceDate}
                             </td>
                             <td
-                              className="py-2.5 px-3 whitespace-nowrap"
+                              className="py-3 px-3 whitespace-nowrap"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <button
@@ -1714,52 +1704,52 @@ export default function App() {
                                   );
                                 }}
                                 title="Click to toggle between Purchase and Sales Voucher"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-slate-900 underline decoration-slate-300 underline-offset-2 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[#0071E3] hover:underline cursor-pointer"
                               >
                                 <span>{inv.voucherType}</span>
-                                <ArrowRightLeft className="w-3 h-3 text-slate-400" />
+                                <ArrowRightLeft className="w-3 h-3" />
                               </button>
                             </td>
-                            <td className="py-2.5 px-3">
-                              <div className="font-medium text-slate-900 truncate max-w-[240px]">
-                                Party: {partyInfo.partyName}
+                            <td className="py-3 px-3">
+                              <div className="font-medium text-[#1D1D1F] truncate max-w-[240px]">
+                                {partyInfo.partyName}
                               </div>
-                              <div className="text-[11px] font-mono text-slate-500 truncate max-w-[240px]">
+                              <div className="text-[11px] text-[#86868B] truncate max-w-[240px]">
                                 {inv.supplierName} &rarr; {inv.buyerName}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                            <td className="py-3 px-3 font-mono tabular-nums text-[#6E6E73] whitespace-nowrap">
                               <div>{inv.ewayBillNo || '—'}</div>
-                              <div className="text-[11px] text-slate-400">
+                              <div className="text-[11px] text-[#86868B]">
                                 {inv.vehicleNo || 'No Vehicle'}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-mono tabular-nums text-[#1D1D1F] whitespace-nowrap">
                               {totalQty} {primaryUnit}
                             </td>
-                            <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-mono tabular-nums text-[#1D1D1F] whitespace-nowrap">
                               {formatNumberIN(inv.taxableValue)}
                             </td>
-                            <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-mono tabular-nums text-[#1D1D1F] whitespace-nowrap">
                               {formatNumberIN(
                                 inv.igstAmount + inv.cgstAmount + inv.sgstAmount
                               )}
                             </td>
-                            <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-mono tabular-nums text-[#6E6E73] whitespace-nowrap">
                               {inv.roundOff > 0
                                 ? `+${inv.roundOff.toFixed(2)}`
                                 : inv.roundOff.toFixed(2)}
                             </td>
-                            <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-[#1D1D1F] whitespace-nowrap">
                               {formatINR(inv.totalAmount)}
-                              <div className="text-[10px] font-normal text-emerald-700">
+                              <div className="text-[10px] font-normal text-[#1D8348]">
                                 {balance.isBalanced
                                   ? 'Dr = Cr Balanced'
                                   : `Diff: ${balance.difference}`}
                               </div>
                             </td>
                             <td
-                              className="py-2.5 pl-3 pr-5 text-right whitespace-nowrap"
+                              className="py-3 pl-3 pr-6 text-right whitespace-nowrap"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <div className="inline-flex items-center gap-1.5">
@@ -1769,7 +1759,7 @@ export default function App() {
                                     setActiveInvoiceId(inv.id);
                                     setActiveSection('inspector');
                                   }}
-                                  className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-md transition-colors cursor-pointer"
+                                  className="apple-btn-secondary px-3 py-1 text-xs font-medium cursor-pointer"
                                 >
                                   Edit
                                 </button>
@@ -1778,14 +1768,14 @@ export default function App() {
                                   onClick={() =>
                                     handleDownloadXml([inv], 'combined')
                                   }
-                                  className="px-2.5 py-1 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors cursor-pointer"
+                                  className="apple-btn-dark px-3 py-1 text-xs font-medium cursor-pointer"
                                 >
                                   XML
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteInvoice(inv.id)}
-                                  className="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                                  className="p-1 text-[#86868B] hover:text-[#FF3B30] rounded cursor-pointer"
                                   title="Delete invoice"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1805,11 +1795,11 @@ export default function App() {
             {activeInvoice && activeBalance && (
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {/* Left 7 Cols: Line Items & Double-Entry Accounting Impact */}
-                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-5">
+                <div className="lg:col-span-7 apple-card p-6 flex flex-col justify-between space-y-5">
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
                       <div>
-                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
                           <span>Active Voucher Summary</span>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono">
@@ -1818,7 +1808,7 @@ export default function App() {
                           <span aria-hidden="true">·</span>
                           <span>{activeInvoice.supplyType}</span>
                         </div>
-                        <h2 className="text-base font-bold text-slate-900 mt-0.5">
+                        <h2 className="text-base font-semibold text-[#1D1D1F] mt-0.5">
                           Invoice {activeInvoice.invoiceNumber} —{' '}
                           {activeInvoice.voucherType} Voucher
                         </h2>
@@ -1827,7 +1817,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setActiveSection('inspector')}
-                          className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="apple-btn-secondary px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           Open Full Editor
                         </button>
@@ -1836,7 +1826,7 @@ export default function App() {
                           onClick={() =>
                             handleDownloadXml([activeInvoice], 'combined')
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="apple-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Export Single XML</span>
@@ -1846,54 +1836,54 @@ export default function App() {
 
                     {/* Line Items Table */}
                     <div>
-                      <div className="text-xs font-semibold text-slate-700 mb-2">
+                      <div className="text-xs font-semibold text-[#1D1D1F] mb-2">
                         Extracted Stock Items (ALLINVENTORYENTRIES.LIST)
                       </div>
-                      <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                      <div className="overflow-x-auto border border-black/[0.06] rounded-2xl">
                         <table className="w-full text-left border-collapse text-xs">
                           <thead>
-                            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                              <th className="py-2 px-3">#</th>
-                              <th className="py-2 px-3">Stock Item Name</th>
-                              <th className="py-2 px-3">HSN/SAC</th>
-                              <th className="py-2 px-3 text-right">GST</th>
-                              <th className="py-2 px-3 text-right">Qty</th>
-                              <th className="py-2 px-3 text-right">
+                            <tr className="bg-[#F5F5F7] border-b border-black/[0.06] text-[11px] font-medium text-[#6E6E73]">
+                              <th className="py-2.5 px-3">#</th>
+                              <th className="py-2.5 px-3">Stock Item Name</th>
+                              <th className="py-2.5 px-3">HSN/SAC</th>
+                              <th className="py-2.5 px-3 text-right">GST</th>
+                              <th className="py-2.5 px-3 text-right">Qty</th>
+                              <th className="py-2.5 px-3 text-right">
                                 Rate (Incl. Tax)
                               </th>
-                              <th className="py-2 px-3 text-right">
+                              <th className="py-2.5 px-3 text-right">
                                 Rate (Taxable)
                               </th>
-                              <th className="py-2 px-3 text-right">
+                              <th className="py-2.5 px-3 text-right">
                                 Taxable Amount
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-200">
+                          <tbody className="divide-y divide-black/[0.05]">
                             {activeInvoice.lineItems.map((item, idx) => (
                               <tr key={item.id}>
-                                <td className="py-2 px-3 font-mono text-slate-400">
+                                <td className="py-2.5 px-3 font-mono text-[#86868B]">
                                   {idx + 1}
                                 </td>
-                                <td className="py-2 px-3 font-medium text-slate-900">
+                                <td className="py-2.5 px-3 font-medium text-[#1D1D1F]">
                                   {resolveStockItemName(item, tallyConfig)}
                                 </td>
-                                <td className="py-2 px-3 font-mono text-slate-600">
+                                <td className="py-2.5 px-3 font-mono text-[#6E6E73]">
                                   {item.hsnSac}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-600">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#6E6E73]">
                                   {item.gstRate}%
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums font-medium text-slate-900">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium text-[#1D1D1F]">
                                   {item.quantity} {item.unit}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-500">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#86868B]">
                                   {formatNumberIN(item.rateInclTax)}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-700">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#6E6E73]">
                                   {formatNumberIN(item.rateExclTax)}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-slate-900">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-[#1D1D1F]">
                                   {formatNumberIN(item.amount)}
                                 </td>
                               </tr>
@@ -1906,53 +1896,53 @@ export default function App() {
                     {/* Double Entry Accounting Table */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-semibold text-slate-700">
+                        <span className="text-xs font-semibold text-[#1D1D1F]">
                           Tally Prime Double-Entry Ledger Allocation
                         </span>
-                        <span className="text-xs font-mono text-emerald-700 font-medium">
+                        <span className="text-xs font-mono text-[#1D8348] font-medium">
                           Debit: {formatINR(activeBalance.totalDebit)} = Credit:{' '}
                           {formatINR(activeBalance.totalCredit)}
                         </span>
                       </div>
-                      <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                      <div className="overflow-x-auto border border-black/[0.06] rounded-2xl">
                         <table className="w-full text-left border-collapse text-xs">
                           <thead>
-                            <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                              <th className="py-2 px-3">Tally Ledger Name</th>
-                              <th className="py-2 px-3">Ledger Role</th>
-                              <th className="py-2 px-3">Dr / Cr</th>
-                              <th className="py-2 px-3 text-right">
+                            <tr className="bg-[#F5F5F7] border-b border-black/[0.06] text-[11px] font-medium text-[#6E6E73]">
+                              <th className="py-2.5 px-3">Tally Ledger Name</th>
+                              <th className="py-2.5 px-3">Ledger Role</th>
+                              <th className="py-2.5 px-3">Dr / Cr</th>
+                              <th className="py-2.5 px-3 text-right">
                                 Tally XML AMOUNT Tag
                               </th>
-                              <th className="py-2 px-3 text-right">
+                              <th className="py-2.5 px-3 text-right">
                                 Debit (Dr)
                               </th>
-                              <th className="py-2 px-3 text-right">
+                              <th className="py-2.5 px-3 text-right">
                                 Credit (Cr)
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-200">
+                          <tbody className="divide-y divide-black/[0.05]">
                             {activeBalance.entries.map((entry, idx) => (
                               <tr key={idx}>
-                                <td className="py-2 px-3 font-medium text-slate-900">
+                                <td className="py-2.5 px-3 font-medium text-[#1D1D1F]">
                                   {entry.ledgerName}
                                 </td>
-                                <td className="py-2 px-3 text-slate-500">
+                                <td className="py-2.5 px-3 text-[#6E6E73]">
                                   {entry.role}
                                 </td>
-                                <td className="py-2 px-3 font-mono font-semibold text-slate-700">
+                                <td className="py-2.5 px-3 font-mono font-semibold text-[#1D1D1F]">
                                   {entry.isDebit ? 'Dr' : 'Cr'}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums text-slate-500">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#6E6E73]">
                                   {entry.tallySignedAmount.toFixed(2)}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums font-medium text-slate-900">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium text-[#1D1D1F]">
                                   {entry.isDebit
                                     ? formatNumberIN(entry.amount)
                                     : '—'}
                                 </td>
-                                <td className="py-2 px-3 text-right font-mono tabular-nums font-medium text-slate-900">
+                                <td className="py-2.5 px-3 text-right font-mono tabular-nums font-medium text-[#1D1D1F]">
                                   {!entry.isDebit
                                     ? formatNumberIN(entry.amount)
                                     : '—'}
@@ -1966,7 +1956,7 @@ export default function App() {
                   </div>
 
                   {/* e-Invoice & e-Way Metadata Footer */}
-                  <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-mono">
+                  <div className="pt-3 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-[#86868B] font-mono">
                     <span className="truncate max-w-md">
                       IRN: {activeInvoice.irn || 'N/A'}
                     </span>
@@ -1979,13 +1969,13 @@ export default function App() {
                 </div>
 
                 {/* Right 5 Cols: Embedded Source Bill PDF or Image Viewer */}
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                <div className="lg:col-span-5 apple-card p-6 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2 pb-4 border-b border-black/[0.06]">
                     <div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-[#6E6E73]">
                         Source Document Verification
                       </div>
-                      <h3 className="text-sm font-bold text-slate-900">
+                      <h3 className="text-sm font-semibold text-[#1D1D1F]">
                         {activeInvoice.sourceImageUrl
                           ? `Bill Image: ${
                               activeInvoice.sourceFileName || 'Scanned Photo'
@@ -2002,7 +1992,7 @@ export default function App() {
                     {activeInvoice.sourceImageUrl ||
                     (uploadedPreviewUrl &&
                       uploadedPreviewMime.startsWith('image/')) ? (
-                      <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                      <div className="apple-segmented flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() =>
@@ -2010,7 +2000,7 @@ export default function App() {
                               Math.max(0.5, Number((z - 0.25).toFixed(2)))
                             )
                           }
-                          className="p-1 text-slate-700 hover:bg-white rounded cursor-pointer"
+                          className="p-1 text-[#1D1D1F] hover:bg-white rounded-md cursor-pointer"
                           title="Zoom Out"
                         >
                           <ZoomOut className="w-3.5 h-3.5" />
@@ -2018,7 +2008,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setImagePreviewZoom(1)}
-                          className="px-2 py-0.5 text-xs font-mono text-slate-700 hover:bg-white rounded cursor-pointer"
+                          className="px-2 py-0.5 text-xs font-mono text-[#1D1D1F] hover:bg-white rounded-md cursor-pointer"
                         >
                           {Math.round(imagePreviewZoom * 100)}%
                         </button>
@@ -2029,7 +2019,7 @@ export default function App() {
                               Math.min(2.5, Number((z + 0.25).toFixed(2)))
                             )
                           }
-                          className="p-1 text-slate-700 hover:bg-white rounded cursor-pointer"
+                          className="p-1 text-[#1D1D1F] hover:bg-white rounded-md cursor-pointer"
                           title="Zoom In"
                         >
                           <ZoomIn className="w-3.5 h-3.5" />
@@ -2037,7 +2027,7 @@ export default function App() {
                       </div>
                     ) : (
                       !uploadedPreviewUrl && (
-                        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                        <div className="apple-segmented flex items-center">
                           <button
                             type="button"
                             onClick={() =>
@@ -2045,15 +2035,14 @@ export default function App() {
                                 activeInvoice.sourcePageNumber || 1
                               )
                             }
-                            className={`px-2.5 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                            className={`px-2.5 py-1 text-xs cursor-pointer ${
                               pdfViewPage ===
                               (activeInvoice.sourcePageNumber || 1)
-                                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                                : 'text-slate-600'
+                                ? 'apple-segment-active font-medium'
+                                : 'text-[#6E6E73]'
                             }`}
                           >
-                            Tax Invoice (Pg{' '}
-                            {activeInvoice.sourcePageNumber || 1})
+                            Invoice (Pg {activeInvoice.sourcePageNumber || 1})
                           </button>
                           <button
                             type="button"
@@ -2062,11 +2051,11 @@ export default function App() {
                                 (activeInvoice.sourcePageNumber || 1) + 1
                               )
                             }
-                            className={`px-2.5 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                            className={`px-2.5 py-1 text-xs cursor-pointer ${
                               pdfViewPage ===
                               (activeInvoice.sourcePageNumber || 1) + 1
-                                ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                                : 'text-slate-600'
+                                ? 'apple-segment-active font-medium'
+                                : 'text-[#6E6E73]'
                             }`}
                           >
                             e-Way Bill (Pg{' '}
@@ -2077,7 +2066,7 @@ export default function App() {
                     )}
                   </div>
 
-                  <div className="mt-3 flex-1 min-h-[420px] bg-slate-100 rounded-lg overflow-auto border border-slate-200 flex items-center justify-center">
+                  <div className="mt-4 flex-1 min-h-[420px] bg-[#F5F5F7] rounded-2xl overflow-auto border border-black/[0.06] flex items-center justify-center">
                     {activeInvoice.sourceImageUrl ||
                     (uploadedPreviewUrl &&
                       uploadedPreviewMime.startsWith('image/')) ? (
@@ -2116,13 +2105,13 @@ export default function App() {
         {activeSection === 'inspector' && activeInvoice && activeBalance && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left 7 Cols: Editable Invoice Fields & Line Items */}
-            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
+            <div className="lg:col-span-7 apple-card p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black/[0.06]">
                 <div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#6E6E73]">
                     Interactive Voucher Editor
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="text-lg font-semibold text-[#1D1D1F]">
                     Edit Invoice {activeInvoice.invoiceNumber}
                   </h2>
                 </div>
@@ -2132,7 +2121,7 @@ export default function App() {
                     value={activeInvoice.id}
                     onChange={(e) => setActiveInvoiceId(e.target.value)}
                     aria-label="Select invoice to inspect"
-                    className="px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg text-slate-900"
+                    className="apple-input px-3 py-1.5 text-xs font-mono"
                   >
                     {companyScopedInvoices.map((inv) => (
                       <option key={inv.id} value={inv.id}>
@@ -2147,7 +2136,7 @@ export default function App() {
                     onClick={() =>
                       setShowSourcePdf((prevShow) => !prevShow)
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                    className="apple-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>{showSourcePdf ? 'Hide PDF' : 'Show PDF'}</span>
@@ -2158,7 +2147,7 @@ export default function App() {
               {/* Core Voucher Metadata Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                     Invoice Number
                   </label>
                   <input
@@ -2170,12 +2159,12 @@ export default function App() {
                         invoiceNumber: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                    className="apple-input w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                     Invoice Date (YYYY-MM-DD)
                   </label>
                   <input
@@ -2187,12 +2176,12 @@ export default function App() {
                         invoiceDate: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                    className="apple-input w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                     Tally Voucher Type
                   </label>
                   <select
@@ -2203,7 +2192,7 @@ export default function App() {
                         voucherType: e.target.value as VoucherType,
                       }))
                     }
-                    className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                    className="apple-input w-full px-3 py-2 text-xs font-medium"
                   >
                     <option value="Purchase">Purchase Voucher</option>
                     <option value="Sales">Sales Voucher</option>
@@ -2220,7 +2209,7 @@ export default function App() {
                   activeInvoice.voucherType === 'Debit Note') && (
                   <>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                         Original Invoice No.
                       </label>
                       <input
@@ -2233,11 +2222,11 @@ export default function App() {
                           }))
                         }
                         placeholder="e.g. INV/25-26/192"
-                        className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                        className="apple-input w-full px-3 py-2 text-xs font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                         Original Invoice Date
                       </label>
                       <input
@@ -2252,14 +2241,14 @@ export default function App() {
                             originalInvoiceDate: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                        className="apple-input w-full px-3 py-2 text-xs font-mono"
                       />
                     </div>
                   </>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                     GST Supply Type
                   </label>
                   <select
@@ -2281,7 +2270,7 @@ export default function App() {
                         };
                       });
                     }}
-                    className="w-full px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                    className="apple-input w-full px-3 py-2 text-xs font-medium"
                   >
                     <option value="Inter-State">Inter-State (IGST)</option>
                     <option value="Intra-State">
@@ -2291,7 +2280,7 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                     e-Way Bill No.
                   </label>
                   <input
@@ -2303,12 +2292,12 @@ export default function App() {
                         ewayBillNo: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                    className="apple-input w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                     Motor Vehicle No.
                   </label>
                   <input
@@ -2320,19 +2309,19 @@ export default function App() {
                         vehicleNo: e.target.value,
                       }))
                     }
-                    className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                    className="apple-input w-full px-3 py-2 text-xs font-mono"
                   />
                 </div>
               </div>
 
               {/* Supplier & Buyer Details with CA Modulo-36 GSTIN Validation */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
-                <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-900">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-black/[0.06]">
+                <div className="apple-subcard p-4 space-y-3">
+                  <div className="text-xs font-semibold text-[#1D1D1F]">
                     Supplier (Seller) Details
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">
+                    <label className="block text-[11px] text-[#6E6E73] mb-1">
                       Supplier Name
                     </label>
                     <input
@@ -2344,12 +2333,12 @@ export default function App() {
                           supplierName: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                      className="apple-input w-full px-3 py-1.5 text-xs bg-white"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-[11px] text-[#6E6E73] mb-1">
                         Supplier GSTIN
                       </label>
                       <input
@@ -2361,11 +2350,11 @@ export default function App() {
                             supplierGstin: e.target.value.toUpperCase(),
                           }))
                         }
-                        className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                        className="apple-input w-full px-3 py-1.5 text-xs font-mono bg-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-[11px] text-[#6E6E73] mb-1">
                         Supplier State
                       </label>
                       <input
@@ -2377,21 +2366,21 @@ export default function App() {
                             supplierState: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                        className="apple-input w-full px-3 py-1.5 text-xs bg-white"
                       />
                     </div>
                   </div>
-                  <div className="text-[11px] font-mono text-slate-500">
+                  <div className="text-[11px] font-mono text-[#6E6E73]">
                     {validateGstin(activeInvoice.supplierGstin).message}
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="text-xs font-semibold text-slate-900">
+                <div className="apple-subcard p-4 space-y-3">
+                  <div className="text-xs font-semibold text-[#1D1D1F]">
                     Buyer (Bill To) Details
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">
+                    <label className="block text-[11px] text-[#6E6E73] mb-1">
                       Buyer Name
                     </label>
                     <input
@@ -2403,12 +2392,12 @@ export default function App() {
                           buyerName: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                      className="apple-input w-full px-3 py-1.5 text-xs bg-white"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-[11px] text-[#6E6E73] mb-1">
                         Buyer GSTIN
                       </label>
                       <input
@@ -2420,11 +2409,11 @@ export default function App() {
                             buyerGstin: e.target.value.toUpperCase(),
                           }))
                         }
-                        className="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                        className="apple-input w-full px-3 py-1.5 text-xs font-mono bg-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">
+                      <label className="block text-[11px] text-[#6E6E73] mb-1">
                         Place of Supply / State
                       </label>
                       <input
@@ -2437,53 +2426,55 @@ export default function App() {
                             placeOfSupply: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                        className="apple-input w-full px-3 py-1.5 text-xs bg-white"
                       />
                     </div>
                   </div>
-                  <div className="text-[11px] font-mono text-slate-500">
+                  <div className="text-[11px] font-mono text-[#6E6E73]">
                     {validateGstin(activeInvoice.buyerGstin).message}
                   </div>
                 </div>
               </div>
 
               {/* Editable Line Items */}
-              <div className="pt-2 border-t border-slate-200 space-y-3">
+              <div className="pt-3 border-t border-black/[0.06] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-slate-900">
+                  <div className="text-xs font-semibold text-[#1D1D1F]">
                     Inventory Line Items (Multi-Rate GST &amp; Chassis/Batch
                     Ready)
                   </div>
                   <button
                     type="button"
                     onClick={handleAddLineItem}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md cursor-pointer"
+                    className="apple-btn-secondary inline-flex items-center gap-1 px-3 py-1 text-xs font-medium cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Line Item</span>
                   </button>
                 </div>
 
-                <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                <div className="overflow-x-auto border border-black/[0.06] rounded-2xl">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                        <th className="py-2 px-2">Description of Goods</th>
-                        <th className="py-2 px-1.5 w-20">HSN</th>
-                        <th className="py-2 px-1.5 w-16">GST%</th>
-                        <th className="py-2 px-1.5 w-14 text-right">Qty</th>
-                        <th className="py-2 px-1.5 w-24 text-right">
+                      <tr className="bg-[#F5F5F7] border-b border-black/[0.06] text-[11px] font-medium text-[#6E6E73]">
+                        <th className="py-2.5 px-2.5">Description of Goods</th>
+                        <th className="py-2.5 px-1.5 w-20">HSN</th>
+                        <th className="py-2.5 px-1.5 w-16">GST%</th>
+                        <th className="py-2.5 px-1.5 w-14 text-right">Qty</th>
+                        <th className="py-2.5 px-1.5 w-24 text-right">
                           Rate (Incl)
                         </th>
-                        <th className="py-2 px-1.5 w-24 text-right">
+                        <th className="py-2.5 px-1.5 w-24 text-right">
                           Rate (Taxable)
                         </th>
-                        <th className="py-2 px-1.5 w-24 text-right">Amount</th>
-                        <th className="py-2 px-1.5 w-24">Chassis/Batch</th>
-                        <th className="py-2 px-1 w-8"></th>
+                        <th className="py-2.5 px-1.5 w-24 text-right">
+                          Amount
+                        </th>
+                        <th className="py-2.5 px-1.5 w-24">Chassis/Batch</th>
+                        <th className="py-2.5 px-1 w-8"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200">
+                    <tbody className="divide-y divide-black/[0.05]">
                       {activeInvoice.lineItems.map((item) => (
                         <tr key={item.id}>
                           <td className="p-1.5">
@@ -2497,7 +2488,7 @@ export default function App() {
                                   e.target.value
                                 )
                               }
-                              className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-2 py-1 text-xs"
                             />
                           </td>
                           <td className="p-1.5">
@@ -2511,7 +2502,7 @@ export default function App() {
                                   e.target.value
                                 )
                               }
-                              className="w-full px-1.5 py-1 text-xs font-mono bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-1.5 py-1 text-xs font-mono"
                             />
                           </td>
                           <td className="p-1.5">
@@ -2524,7 +2515,7 @@ export default function App() {
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-full px-1 py-1 text-xs font-mono bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-1 py-1 text-xs font-mono"
                             >
                               <option value={0}>0%</option>
                               <option value={5}>5%</option>
@@ -2545,7 +2536,7 @@ export default function App() {
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-full px-1.5 py-1 text-xs font-mono text-right bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-1.5 py-1 text-xs font-mono text-right"
                             />
                           </td>
                           <td className="p-1.5">
@@ -2560,7 +2551,7 @@ export default function App() {
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-full px-1.5 py-1 text-xs font-mono text-right bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-1.5 py-1 text-xs font-mono text-right"
                             />
                           </td>
                           <td className="p-1.5">
@@ -2575,7 +2566,7 @@ export default function App() {
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-full px-1.5 py-1 text-xs font-mono text-right bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-1.5 py-1 text-xs font-mono text-right"
                             />
                           </td>
                           <td className="p-1.5">
@@ -2590,7 +2581,7 @@ export default function App() {
                                   Number(e.target.value)
                                 )
                               }
-                              className="w-full px-1.5 py-1 text-xs font-mono font-semibold text-right bg-slate-50 border border-slate-200 rounded"
+                              className="apple-input w-full px-1.5 py-1 text-xs font-mono font-semibold text-right"
                             />
                           </td>
                           <td className="p-1.5">
@@ -2605,7 +2596,7 @@ export default function App() {
                                 )
                               }
                               placeholder="Optional"
-                              className="w-full px-1.5 py-1 text-xs font-mono bg-white border border-slate-200 rounded"
+                              className="apple-input w-full px-1.5 py-1 text-xs font-mono"
                             />
                           </td>
                           <td className="p-1 text-center">
@@ -2613,7 +2604,7 @@ export default function App() {
                               type="button"
                               onClick={() => handleDeleteLineItem(item.id)}
                               disabled={activeInvoice.lineItems.length <= 1}
-                              className="p-1 text-slate-400 hover:text-red-600 disabled:opacity-30 cursor-pointer"
+                              className="p-1 text-[#86868B] hover:text-[#FF3B30] disabled:opacity-30 cursor-pointer"
                               title="Remove item"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2627,9 +2618,9 @@ export default function App() {
               </div>
 
               {/* Additional Charges (Freight, Discount, TCS) & Totals Summary Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-black/[0.06]">
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     Taxable Value
                   </label>
                   <input
@@ -2642,11 +2633,11 @@ export default function App() {
                         taxableValue: Number(e.target.value),
                       }))
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     IGST Amount
                   </label>
                   <input
@@ -2659,11 +2650,11 @@ export default function App() {
                         igstAmount: Number(e.target.value),
                       }))
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     CGST + SGST
                   </label>
                   <input
@@ -2684,11 +2675,11 @@ export default function App() {
                         sgstAmount: half,
                       }));
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     Freight / Other (+)
                   </label>
                   <input
@@ -2712,11 +2703,11 @@ export default function App() {
                         };
                       });
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     Trade Discount (-)
                   </label>
                   <input
@@ -2740,11 +2731,11 @@ export default function App() {
                         };
                       });
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     TCS / TDS (+)
                   </label>
                   <input
@@ -2768,11 +2759,11 @@ export default function App() {
                         };
                       });
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">
+                  <label className="block text-[11px] text-[#6E6E73] mb-1">
                     Round Off (+/-)
                   </label>
                   <input
@@ -2785,11 +2776,11 @@ export default function App() {
                         roundOff: Number(e.target.value),
                       }))
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-900 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#1D1D1F] mb-1">
                     Invoice Total
                   </label>
                   <input
@@ -2802,7 +2793,7 @@ export default function App() {
                         totalAmount: Number(e.target.value),
                       }))
                     }
-                    className="w-full px-2.5 py-1.5 text-xs font-mono font-bold bg-slate-50 border border-slate-900 rounded-lg"
+                    className="apple-input w-full px-2.5 py-1.5 text-xs font-mono font-bold text-[#1D8348]"
                   />
                 </div>
               </div>
@@ -2811,9 +2802,9 @@ export default function App() {
             {/* Right 5 Cols: Source PDF / Image + Controls */}
             <div className="lg:col-span-5 space-y-6">
               {showSourcePdf && (
-                <div className="bg-white border border-slate-200 rounded-xl p-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                    <span className="text-xs font-semibold text-slate-900">
+                <div className="apple-card p-6">
+                  <div className="flex items-center justify-between pb-3 border-b border-black/[0.06]">
+                    <span className="text-xs font-semibold text-[#1D1D1F]">
                       {activeInvoice.sourceImageUrl
                         ? `Original Bill Image (${
                             activeInvoice.sourceFileName || 'Photo'
@@ -2823,7 +2814,7 @@ export default function App() {
                     {activeInvoice.sourceImageUrl ||
                     (uploadedPreviewUrl &&
                       uploadedPreviewMime.startsWith('image/')) ? (
-                      <div className="flex items-center gap-1">
+                      <div className="apple-segmented flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() =>
@@ -2831,14 +2822,14 @@ export default function App() {
                               Math.max(0.5, Number((z - 0.25).toFixed(2)))
                             )
                           }
-                          className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded cursor-pointer"
+                          className="px-2 py-1 text-xs rounded cursor-pointer"
                         >
                           Zoom -
                         </button>
                         <button
                           type="button"
                           onClick={() => setImagePreviewZoom(1)}
-                          className="px-2 py-1 text-xs font-mono bg-slate-100 hover:bg-slate-200 rounded cursor-pointer"
+                          className="px-2 py-1 text-xs font-mono rounded cursor-pointer"
                         >
                           {Math.round(imagePreviewZoom * 100)}%
                         </button>
@@ -2849,19 +2840,19 @@ export default function App() {
                               Math.min(2.5, Number((z + 0.25).toFixed(2)))
                             )
                           }
-                          className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded cursor-pointer"
+                          className="px-2 py-1 text-xs rounded cursor-pointer"
                         >
                           Zoom +
                         </button>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1">
+                      <div className="apple-segmented flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() =>
                             setPdfViewPage((p) => Math.max(1, p - 1))
                           }
-                          className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded"
+                          className="px-2.5 py-1 text-xs rounded cursor-pointer"
                         >
                           Prev Pg
                         </button>
@@ -2870,14 +2861,14 @@ export default function App() {
                           onClick={() =>
                             setPdfViewPage((p) => Math.min(20, p + 1))
                           }
-                          className="px-2 py-1 text-xs bg-slate-100 hover:bg-slate-200 rounded"
+                          className="px-2.5 py-1 text-xs rounded cursor-pointer"
                         >
                           Next Pg
                         </button>
                       </div>
                     )}
                   </div>
-                  <div className="mt-3 h-[520px] bg-slate-100 rounded-lg overflow-auto border border-slate-200 flex items-center justify-center">
+                  <div className="mt-4 h-[520px] bg-[#F5F5F7] rounded-2xl overflow-auto border border-black/[0.06] flex items-center justify-center">
                     {activeInvoice.sourceImageUrl ||
                     (uploadedPreviewUrl &&
                       uploadedPreviewMime.startsWith('image/')) ? (
@@ -2929,17 +2920,17 @@ export default function App() {
 
         {/* SECTION 3: TALLY PRIME LEDGER & MASTER CONFIGURATION */}
         {activeSection === 'mapping' && (
-          <section className="bg-white border border-slate-200 rounded-xl p-6 max-w-4xl space-y-6">
-            <div className="border-b border-slate-200 pb-4">
-              <div className="text-xs text-slate-500">
+          <section className="apple-card p-6 sm:p-7 max-w-4xl space-y-6">
+            <div className="border-b border-black/[0.06] pb-4">
+              <div className="text-xs text-[#6E6E73]">
                 Tally Prime Chart of Accounts Configuration
               </div>
-              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
+              <h2 className="text-lg font-semibold text-[#1D1D1F] mt-0.5">
                 Ledger Names &amp; Master Auto-Creation Rules
               </h2>
-              <p className="text-xs text-slate-600 mt-1">
+              <p className="text-xs text-[#6E6E73] mt-1">
                 Match these ledger names with any Tally Prime company, or keep{' '}
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-[#1D1D1F]">
                   Include Master Definitions
                 </span>{' '}
                 enabled so Tally Prime automatically creates any missing
@@ -2949,7 +2940,7 @@ export default function App() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                <label className="block text-xs font-medium text-[#1D1D1F] mb-1">
                   Target Tally Prime Company Name (&lt;SVCURRENTCOMPANY&gt;)
                 </label>
                 <input
@@ -2962,17 +2953,16 @@ export default function App() {
                     }))
                   }
                   placeholder="Leave blank to import into whichever company is open in Tally"
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                  className="apple-input w-full px-3 py-2 text-xs"
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Tip: Specify the exact Tally company name or leave blank to
-                  import into whichever company is currently active in Tally
-                  Prime.
+                <p className="mt-1 text-[11px] text-[#86868B]">
+                  Specify the exact Tally company name or leave blank to import
+                  into whichever company is currently active in Tally Prime.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                <label className="block text-xs font-medium text-[#1D1D1F] mb-1">
                   Target Company GSTIN (For Auto-Classifying Sales vs Purchase)
                 </label>
                 <input
@@ -2985,16 +2975,16 @@ export default function App() {
                     }))
                   }
                   placeholder="e.g. 27AABCA1234F1Z5"
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-[#86868B]">
                   When set, bills where this GSTIN is Seller become Sales, and
                   bills where this GSTIN is Buyer become Purchase.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Inter-State Purchase Ledger Name (IGST)
                 </label>
                 <input
@@ -3006,12 +2996,12 @@ export default function App() {
                       purchaseInterStateLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Inter-State Sales Ledger Name (IGST)
                 </label>
                 <input
@@ -3023,12 +3013,12 @@ export default function App() {
                       salesInterStateLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Intra-State (Local) Purchase Ledger Name
                 </label>
                 <input
@@ -3040,12 +3030,12 @@ export default function App() {
                       purchaseIntraStateLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Intra-State (Local) Sales Ledger Name
                 </label>
                 <input
@@ -3057,12 +3047,12 @@ export default function App() {
                       salesIntraStateLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   IGST Duty Ledger Name
                 </label>
                 <input
@@ -3074,12 +3064,12 @@ export default function App() {
                       igstLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   CGST Duty Ledger Name
                 </label>
                 <input
@@ -3091,12 +3081,12 @@ export default function App() {
                       cgstLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   SGST / UTGST Duty Ledger Name
                 </label>
                 <input
@@ -3108,12 +3098,12 @@ export default function App() {
                       sgstLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Round Off Ledger Name
                 </label>
                 <input
@@ -3125,12 +3115,12 @@ export default function App() {
                       roundOffLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Freight &amp; Forwarding Ledger Name
                 </label>
                 <input
@@ -3142,12 +3132,12 @@ export default function App() {
                       freightLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Trade Discount Ledger Name
                 </label>
                 <input
@@ -3159,12 +3149,12 @@ export default function App() {
                       discountLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   TCS / TDS Ledger Name
                 </label>
                 <input
@@ -3176,12 +3166,12 @@ export default function App() {
                       tcsLedger: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                  className="apple-input w-full px-3 py-2 text-xs font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[#6E6E73] mb-1">
                   Debit Note / Credit Note Return Ledgers
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -3195,7 +3185,7 @@ export default function App() {
                       }))
                     }
                     placeholder="Purchase Return"
-                    className="w-full px-2.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-2 text-xs font-mono"
                   />
                   <input
                     type="text"
@@ -3207,13 +3197,13 @@ export default function App() {
                       }))
                     }
                     placeholder="Sales Return"
-                    className="w-full px-2.5 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg"
+                    className="apple-input w-full px-2.5 py-2 text-xs font-mono"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 space-y-3">
+            <div className="pt-4 border-t border-black/[0.06] space-y-3">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -3224,13 +3214,13 @@ export default function App() {
                       splitStockItemsByRate: e.target.checked,
                     }))
                   }
-                  className="mt-0.5 rounded border-slate-300 text-slate-900"
+                  className="mt-0.5 rounded"
                 />
                 <div>
-                  <div className="text-xs font-semibold text-slate-900">
+                  <div className="text-xs font-semibold text-[#1D1D1F]">
                     Split Stock Items by Rate Tier (SKU Model Separation)
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#6E6E73]">
                     Appends unit rate tier to identical item names billed at
                     different rates so Tally maintains separate inventory
                     valuation per price variant.
@@ -3248,14 +3238,14 @@ export default function App() {
                       autoSplitLedgersByGstRate: e.target.checked,
                     }))
                   }
-                  className="mt-0.5 rounded border-slate-300 text-slate-900"
+                  className="mt-0.5 rounded"
                 />
                 <div>
-                  <div className="text-xs font-semibold text-slate-900">
+                  <div className="text-xs font-semibold text-[#1D1D1F]">
                     Auto-Split Sales/Purchase Ledgers by GST Slab (@ 5%, @ 12%,
                     @ 18%, @ 28%)
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#6E6E73]">
                     Automatically routes mixed-rate line items to their
                     matching GST rate ledger for clean GSTR-1 and GSTR-3B
                     reporting.
@@ -3273,14 +3263,14 @@ export default function App() {
                       includeEwayAndEinvoice: e.target.checked,
                     }))
                   }
-                  className="mt-0.5 rounded border-slate-300 text-slate-900"
+                  className="mt-0.5 rounded"
                 />
                 <div>
-                  <div className="text-xs font-semibold text-slate-900">
+                  <div className="text-xs font-semibold text-[#1D1D1F]">
                     Include e-Invoice (IRN, Ack No, Ack Date) &amp; e-Way Bill
                     tags in Voucher XML
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#6E6E73]">
                     Populates IRN, IRNACKNO, TEMPGSTEWAYBILLNUMBER,
                     BASICSHIPVEHICLENO, and structured Voucher Narration.
                   </div>
@@ -3292,17 +3282,17 @@ export default function App() {
 
         {/* SECTION 4: TALLY PRIME XML PREVIEW & DOWNLOAD */}
         {activeSection === 'xml' && (
-          <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <section className="apple-card overflow-hidden">
+            <div className="p-6 border-b border-black/[0.06] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-[#6E6E73]">
                   Tally Prime ENVELOPE XML Generator · Target Company:{' '}
-                  <span className="font-mono font-semibold text-slate-800">
+                  <span className="font-mono font-semibold text-[#1D1D1F]">
                     {tallyConfig.companyName.trim() ||
                       'Any Open Tally Company'}
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-semibold text-[#1D1D1F]">
                   Ready-to-Import Tally Prime XML ({invoicesForXml.length}{' '}
                   {invoicesForXml.length === 1 ? 'Voucher' : 'Vouchers'})
                 </h2>
@@ -3310,14 +3300,14 @@ export default function App() {
 
               <div className="flex flex-wrap items-center gap-3">
                 {/* Scope Selector */}
-                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                <div className="apple-segmented flex items-center">
                   <button
                     type="button"
                     onClick={() => setXmlScope('selected')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                    className={`px-3 py-1 text-xs cursor-pointer ${
                       xmlScope === 'selected'
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600'
+                        ? 'apple-segment-active font-medium'
+                        : 'text-[#6E6E73]'
                     }`}
                   >
                     All Selected (
@@ -3326,36 +3316,36 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setXmlScope('active')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                    className={`px-3 py-1 text-xs cursor-pointer ${
                       xmlScope === 'active'
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600'
+                        ? 'apple-segment-active font-medium'
+                        : 'text-[#6E6E73]'
                     }`}
                   >
-                    Active Bill Only ({activeInvoice?.invoiceNumber || 'None'})
+                    Active Bill ({activeInvoice?.invoiceNumber || 'None'})
                   </button>
                 </div>
 
                 {/* XML Mode Selector */}
-                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                <div className="apple-segmented flex items-center">
                   <button
                     type="button"
                     onClick={() => setXmlExportMode('combined')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                    className={`px-3 py-1 text-xs cursor-pointer ${
                       xmlExportMode === 'combined'
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600'
+                        ? 'apple-segment-active font-medium'
+                        : 'text-[#6E6E73]'
                     }`}
                   >
-                    Masters + Vouchers (Recommended)
+                    Masters + Vouchers
                   </button>
                   <button
                     type="button"
                     onClick={() => setXmlExportMode('vouchers_only')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                    className={`px-3 py-1 text-xs cursor-pointer ${
                       xmlExportMode === 'vouchers_only'
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600'
+                        ? 'apple-segment-active font-medium'
+                        : 'text-[#6E6E73]'
                     }`}
                   >
                     Vouchers Only
@@ -3363,10 +3353,10 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setXmlExportMode('masters_only')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer ${
+                    className={`px-3 py-1 text-xs cursor-pointer ${
                       xmlExportMode === 'masters_only'
-                        ? 'bg-white text-slate-900 shadow-xs font-semibold'
-                        : 'text-slate-600'
+                        ? 'apple-segment-active font-medium'
+                        : 'text-[#6E6E73]'
                     }`}
                   >
                     Masters Only
@@ -3376,11 +3366,11 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleCopyXml}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer"
+                  className="apple-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium cursor-pointer"
                 >
                   {copiedXml ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 text-[#1D8348]" />
                       <span>Copied XML</span>
                     </>
                   ) : (
@@ -3395,7 +3385,7 @@ export default function App() {
                   type="button"
                   disabled={invoicesForXml.length === 0}
                   onClick={() => handleDownloadXml()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 disabled:opacity-40 rounded-lg cursor-pointer"
+                  className="apple-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download .XML File</span>
@@ -3403,7 +3393,8 @@ export default function App() {
               </div>
             </div>
 
-            <div className="bg-slate-950 text-slate-100 p-5 overflow-x-auto max-h-[640px]">
+            {/* macOS Sequoia Dark Code Viewer */}
+            <div className="bg-[#1D1D1F] text-[#F5F5F7] p-6 overflow-x-auto max-h-[640px]">
               <pre className="text-xs font-mono leading-relaxed">
                 <code>{generatedXml}</code>
               </pre>
@@ -3413,41 +3404,39 @@ export default function App() {
 
         {/* SECTION 5: TALLY PRIME IMPORT GUIDE (shown under XML & Guide tab) */}
         {activeSection === 'xml' && (
-          <section className="bg-white border border-slate-200 rounded-xl p-6 max-w-4xl space-y-6">
-            <div className="border-b border-slate-200 pb-4">
-              <div className="text-xs text-slate-500">
+          <section className="apple-card p-6 sm:p-7 max-w-4xl space-y-6">
+            <div className="border-b border-black/[0.06] pb-4">
+              <div className="text-xs text-[#6E6E73]">
                 Step-by-Step Tally Prime Integration for Any Company
               </div>
-              <h2 className="text-lg font-bold text-slate-900 mt-0.5">
+              <h2 className="text-lg font-semibold text-[#1D1D1F] mt-0.5">
                 How to Import Your Generated XML File into Tally Prime
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <div className="text-sm font-bold text-slate-900">
+              <div className="apple-subcard p-4 space-y-2">
+                <div className="text-sm font-semibold text-[#1D1D1F]">
                   01. Select or Enter Any Company
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-[#6E6E73] leading-relaxed">
                   Select your target company in the{' '}
-                  <span className="font-semibold text-slate-900">
-                    Target Tally Company
-                  </span>{' '}
+                  <span className="font-medium text-[#1D1D1F]">Company</span>{' '}
                   bar (or leave it blank to import directly into whichever
                   company is currently open in Tally Prime). If you provide your
                   company&apos;s GSTIN, bills are automatically classified as{' '}
-                  <span className="font-semibold text-slate-900">Sales</span> or{' '}
-                  <span className="font-semibold text-slate-900">Purchase</span>.
+                  <span className="font-medium text-[#1D1D1F]">Sales</span> or{' '}
+                  <span className="font-medium text-[#1D1D1F]">Purchase</span>.
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <div className="text-sm font-bold text-slate-900">
+              <div className="apple-subcard p-4 space-y-2">
+                <div className="text-sm font-semibold text-[#1D1D1F]">
                   02. Download Combined XML
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-[#6E6E73] leading-relaxed">
                   Click{' '}
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-medium text-[#1D1D1F]">
                     Download Tally XML
                   </span>{' '}
                   in the top bar. By default, the file includes both Master
@@ -3457,22 +3446,21 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="space-y-2">
-                <div className="text-sm font-bold text-slate-900">
+              <div className="apple-subcard p-4 space-y-2">
+                <div className="text-sm font-semibold text-[#1D1D1F]">
                   03. Import in Tally Prime (Alt + O)
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-[#6E6E73] leading-relaxed">
                   Open your company in Tally Prime. Press{' '}
-                  <span className="font-mono font-semibold text-slate-900">
+                  <span className="font-mono font-medium text-[#1D1D1F]">
                     Alt + O
                   </span>{' '}
                   (Import) &rarr; select{' '}
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-medium text-[#1D1D1F]">
                     Transactions
                   </span>{' '}
-                  (or <span className="font-semibold text-slate-900">Masters</span>{' '}
-                  if importing Masters first) &rarr; choose{' '}
-                  <span className="font-mono text-slate-900">
+                  &rarr; choose{' '}
+                  <span className="font-mono text-[#1D1D1F]">
                     XML (Data Interchange)
                   </span>{' '}
                   and select the downloaded `.xml` file.
@@ -3480,10 +3468,10 @@ export default function App() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
-              <div className="text-xs text-slate-500">
+            <div className="pt-4 border-t border-black/[0.06] flex items-center justify-between">
+              <div className="text-xs text-[#6E6E73]">
                 Need to verify any error log in Tally Prime? Check{' '}
-                <span className="font-mono text-slate-700">
+                <span className="font-mono text-[#1D1D1F]">
                   Alt + O &rarr; Exceptions / Tally.imp
                 </span>
                 .
@@ -3492,7 +3480,7 @@ export default function App() {
                 type="button"
                 disabled={invoicesForXml.length === 0}
                 onClick={() => handleDownloadXml()}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+                className="apple-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Combined Tally XML Now</span>
@@ -3657,12 +3645,12 @@ export default function App() {
         }}
       />
 
-      {/* Quiet Footer */}
-      <footer className="mt-auto border-t border-slate-200 bg-white px-6 py-4">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      {/* Quiet Cupertino Footer */}
+      <footer className="mt-auto border-t border-black/[0.06] bg-white/60 backdrop-blur-md px-6 py-4">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#86868B]">
           <span>
             TallyBridge — Multi-Company GST Sales &amp; Purchase Tax Invoice to
-            Tally Prime XML Utility
+            Tally Prime XML Studio
           </span>
           <span>
             Supports Tally Prime Release 2.x, 3.x, 4.x &amp; 5.x XML Schema
