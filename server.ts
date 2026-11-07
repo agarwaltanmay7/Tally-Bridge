@@ -240,6 +240,8 @@ app.post("/api/invoices/extract", async (req, res) => {
       useSampleAsset,
       combineImagesAsSingleBill = false,
       defaultVoucherType = "Purchase",
+      companyName = "",
+      companyGstin = "",
     } = req.body;
 
     const mediaParts: Array<{ inlineData: { mimeType: string; data: string } }> = [];
@@ -293,17 +295,22 @@ app.post("/api/invoices/extract", async (req, res) => {
           : `There are ${images.length} bill images provided. Extract every distinct GST Tax Invoice across the images, merging any accompanying e-Way Bill image into its matching Tax Invoice.`
         : "";
 
+    const companyContextInstruction =
+      companyName || companyGstin
+        ? `Target Tally Company Context: Name="${companyName}", GSTIN="${companyGstin}". If this company matches the Seller/Supplier on an invoice, set voucherType to "Sales" (or "Credit Note" if it is a credit note/sales return). If this company matches the Buyer/Recipient on an invoice, set voucherType to "Purchase" (or "Debit Note" if it is a debit note). Otherwise default to "${defaultVoucherType}".`
+        : `Set voucherType to "${defaultVoucherType}" by default (unless the bill is explicitly titled Credit Note or Debit Note).`;
+
     const prompt = `Extract all unique GST Tax Invoices from the provided document or bill image(s) ("${fileName || "Uploaded Bill"}").
 ${multiImageInstruction}
-Important instructions for reading photographed, scanned, WhatsApp, or PDF Indian GST bills for Tally Prime:
-1. Carefully read photographed or scanned paper bills even if slightly tilted, shadowed, or low-contrast. Accurately transcribe 15-character GSTINs, HSN/SAC codes, Invoice Numbers, Vehicle Numbers, and 12-digit e-Way Bill numbers.
-2. If the upload contains both a Tax Invoice and its accompanying e-Way Bill, merge the e-Way Bill details (e-Way Bill No, Date, Vehicle No) into the matching Tax Invoice. Do NOT output duplicate records for e-Way Bill pages.
+Important instructions for reading photographed, scanned, WhatsApp, or PDF Indian GST bills for any company for Tally Prime:
+1. Carefully read photographed or scanned paper bills from any company or industry. Accurately transcribe 15-character GSTINs, HSN/SAC codes, Invoice Numbers, Vehicle Numbers, and 12-digit e-Way Bill numbers.
+2. If the upload contains multiple invoices across pages, extract EVERY distinct Tax Invoice in the file. If an e-Way Bill page accompanies a Tax Invoice, merge the e-Way Bill details (e-Way Bill No, Date, Vehicle No) into the matching Tax Invoice without creating a duplicate invoice record.
 3. Convert all dates (such as "24-Apr-25", "05/05/2025", "1-Mar-26") into strict ISO "YYYY-MM-DD" format (e.g., "2025-04-24", "2025-05-05", "2026-03-01").
 4. Clean any hyphenated line-breaks in the 64-character IRN string so the IRN is one continuous hexadecimal string.
-5. Preserve sub-descriptions on line items (for example, if "WW" appears below "ELECTRIC SCOOTY", name the item "ELECTRIC SCOOTY WW"). If rate inclusive of tax is not explicitly printed on the bill, compute rateInclTax = rateExclTax * (1 + gstRate/100).
-6. Check whether "R/off" is positive (added to taxable + tax) or negative ("Less : R/off (-)0.01", subtracted from taxable + tax). Verify that taxableValue + igstAmount + cgstAmount + sgstAmount + roundOff equals totalAmount.
+5. Preserve sub-descriptions on line items. If rate inclusive of tax is not explicitly printed on the bill, compute rateInclTax = rateExclTax * (1 + gstRate/100).
+6. Check whether "R/off" is positive (added to taxable + tax) or negative ("Less : R/off (-)0.01", subtracted from taxable + tax). Verify that taxableValue + igstAmount + cgstAmount + sgstAmount + freightAmount - discountAmount + tcsAmount + roundOff equals totalAmount.
 7. Determine supplyType: if IGST is charged (or supplier and buyer states differ), set supplyType to "Inter-State"; if CGST and SGST are charged, set supplyType to "Intra-State".
-8. Set voucherType to "${defaultVoucherType}" by default.`;
+8. ${companyContextInstruction}`;
 
     const response = await ai.models.generateContent({
       model: "gemini-3.8-flash",

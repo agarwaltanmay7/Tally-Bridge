@@ -1,6 +1,15 @@
 export type VoucherType = 'Sales' | 'Purchase' | 'Credit Note' | 'Debit Note';
 export type SupplyType = 'Inter-State' | 'Intra-State';
 
+export interface CompanyProfile {
+  id: string;
+  name: string;
+  tallyCompanyName: string; // Populates <SVCURRENTCOMPANY> in Tally XML if set
+  gstin: string;
+  stateName: string;
+  defaultRole: 'auto_by_company' | 'buyer_purchase' | 'supplier_sales';
+}
+
 export interface InvoiceLineItem {
   id: string;
   description: string;
@@ -16,6 +25,7 @@ export interface InvoiceLineItem {
 
 export interface TaxInvoice {
   id: string;
+  companyId?: string;
   invoiceNumber: string;
   invoiceDate: string; // YYYY-MM-DD
   voucherType: VoucherType;
@@ -60,7 +70,8 @@ export interface TaxInvoice {
 
 export interface TallyLedgerConfig {
   companyName: string;
-  defaultRole: 'buyer_purchase' | 'supplier_sales';
+  companyGstin?: string;
+  defaultRole: 'auto_by_company' | 'buyer_purchase' | 'supplier_sales';
   salesInterStateLedger: string;
   salesIntraStateLedger: string;
   purchaseInterStateLedger: string;

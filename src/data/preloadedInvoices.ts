@@ -1,12 +1,40 @@
-import { TaxInvoice, TallyLedgerConfig } from '../types/tally';
+import { TaxInvoice, TallyLedgerConfig, CompanyProfile } from '../types/tally';
+
+export const DEFAULT_COMPANY_PROFILES: CompanyProfile[] = [
+  {
+    id: 'comp-universal',
+    name: 'Any Open Tally Company (Universal)',
+    tallyCompanyName: '', // Blank imports directly into whichever company is currently open in Tally Prime
+    gstin: '',
+    stateName: '',
+    defaultRole: 'buyer_purchase',
+  },
+  {
+    id: 'comp-ns-electric',
+    name: 'N S ELECTRIC MOBILITY',
+    tallyCompanyName: 'N S ELECTRIC MOBILITY',
+    gstin: '09ARGPG0498P1Z5',
+    stateName: 'Uttar Pradesh',
+    defaultRole: 'auto_by_company',
+  },
+  {
+    id: 'comp-evey-vehicle',
+    name: 'Evey E Vehicle Private Limited',
+    tallyCompanyName: 'Evey E Vehicle Private Limited',
+    gstin: '06AAHCE4687P1ZV',
+    stateName: 'Haryana',
+    defaultRole: 'auto_by_company',
+  },
+];
 
 export const DEFAULT_TALLY_CONFIG: TallyLedgerConfig = {
   companyName: '', // Blank imports directly into currently open company in Tally Prime
+  companyGstin: '',
   defaultRole: 'buyer_purchase',
-  salesInterStateLedger: 'IGST Sales @ 5%',
-  salesIntraStateLedger: 'Local Sales @ 5%',
-  purchaseInterStateLedger: 'IGST Purchase @ 5%',
-  purchaseIntraStateLedger: 'Local Purchase @ 5%',
+  salesInterStateLedger: 'IGST Sales',
+  salesIntraStateLedger: 'Local Sales',
+  purchaseInterStateLedger: 'IGST Purchase',
+  purchaseIntraStateLedger: 'Local Purchase',
   creditNoteLedger: 'Sales Return',
   debitNoteLedger: 'Purchase Return',
   igstLedger: 'IGST',

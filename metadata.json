@@ -1,6 +1,10 @@
 {
-  "name": "TallyBridge GST — Bill to Tally Prime XML Converter",
+  "name": "TallyBridge",
   "description": "Extract Indian GST Sales and Purchase Tax Invoices from PDFs or images and generate balanced Tally Prime XML files with inventory, GST ledgers, e-Way Bill, and IRN metadata.",
-  "requestFramePermissions": ["camera"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

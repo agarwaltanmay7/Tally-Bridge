@@ -208,17 +208,45 @@ export default function CaAuditAndReconPanel({
               </span>
               <ShieldCheck className="w-4 h-4 text-emerald-700" />
             </div>
-            <div className="text-xs text-slate-600 space-y-1 font-mono">
-              <div>
-                Supplier: 06AAHCE4687P1ZV ({validateGstin('06AAHCE4687P1ZV').stateName})
+            {invoices.length === 0 ? (
+              <div className="text-xs text-slate-500">
+                Upload bills to run Modulo-36 GSTIN verification.
               </div>
-              <div>
-                Buyer: 09ARGPG0498P1Z5 ({validateGstin('09ARGPG0498P1Z5').stateName})
-              </div>
-            </div>
-            <div className="text-[11px] text-emerald-700 font-medium pt-1">
-              State 06 &rarr; State 09 verified as Inter-State (5% IGST)
-            </div>
+            ) : (
+              <>
+                <div className="text-xs text-slate-600 space-y-1 font-mono max-h-20 overflow-y-auto">
+                  {Array.from(
+                    new Set(
+                      invoices
+                        .flatMap((inv) => [inv.supplierGstin, inv.buyerGstin])
+                        .filter(Boolean)
+                    )
+                  )
+                    .slice(0, 4)
+                    .map((gstin) => {
+                      const check = validateGstin(gstin);
+                      return (
+                        <div key={gstin} className="truncate">
+                          {gstin} ({check.stateName || 'India'}) ·{' '}
+                          {check.isValidChecksum ? 'Valid' : 'Check'}
+                        </div>
+                      );
+                    })}
+                </div>
+                <div className="text-[11px] text-emerald-700 font-medium pt-1">
+                  {
+                    invoices.filter((i) => i.supplyType === 'Inter-State')
+                      .length
+                  }{' '}
+                  Inter-State (IGST) ·{' '}
+                  {
+                    invoices.filter((i) => i.supplyType === 'Intra-State')
+                      .length
+                  }{' '}
+                  Intra-State (CGST+SGST)
+                </div>
+              </>
+            )}
           </div>
 
           {/* Card 2: Duplicate Invoice & FY 2025-26 Guard */}
@@ -236,8 +264,7 @@ export default function CaAuditAndReconPanel({
             {auditResult.findings.length === 0 ? (
               <p className="text-xs text-slate-600">
                 All {invoices.length} invoices have unique voucher numbers and
-                fall cleanly within Financial Year 2025-26 (01-Apr-2025 to
-                31-Mar-2026).
+                pass statutory GSTIN and Financial Year checks.
               </p>
             ) : (
               <div className="space-y-1.5 max-h-24 overflow-y-auto">
@@ -268,33 +295,39 @@ export default function CaAuditAndReconPanel({
               </span>
               <Scale className="w-4 h-4 text-slate-700" />
             </div>
-            {auditResult.partyTurnoverMap.slice(0, 1).map((pt) => (
-              <div key={pt.partyGstin} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-800 truncate">
-                    PAN: {pt.pan}
-                  </span>
-                  <span className="font-mono font-semibold text-slate-900">
-                    {formatINR(pt.taxableTurnover)} / ₹50,00,000
-                  </span>
-                </div>
-                <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${
-                      pt.exceeds50Lakh194Q ? 'bg-amber-600' : 'bg-emerald-600'
-                    }`}
-                    style={{ width: `${pt.percentOf50Lakh}%` }}
-                  />
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  {pt.exceeds50Lakh194Q
-                    ? 'Exceeds ₹50L: Deduct 0.1% TDS u/s 194Q on excess'
-                    : `${pt.percentOf50Lakh}% of ₹50L limit utilized (${formatINR(
-                        5000000 - pt.taxableTurnover
-                      )} remaining)`}
-                </div>
+            {auditResult.partyTurnoverMap.length === 0 ? (
+              <div className="text-xs text-slate-500">
+                No party turnover recorded yet.
               </div>
-            ))}
+            ) : (
+              auditResult.partyTurnoverMap.slice(0, 1).map((pt) => (
+                <div key={pt.partyGstin} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-800 truncate">
+                      {pt.partyName} (PAN: {pt.pan})
+                    </span>
+                    <span className="font-mono font-semibold text-slate-900">
+                      {formatINR(pt.taxableTurnover)} / ₹50,00,000
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${
+                        pt.exceeds50Lakh194Q ? 'bg-amber-600' : 'bg-emerald-600'
+                      }`}
+                      style={{ width: `${pt.percentOf50Lakh}%` }}
+                    />
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    {pt.exceeds50Lakh194Q
+                      ? 'Exceeds ₹50L: Deduct 0.1% TDS u/s 194Q on excess'
+                      : `${pt.percentOf50Lakh}% of ₹50L limit utilized (${formatINR(
+                          5000000 - pt.taxableTurnover
+                        )} remaining)`}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -310,11 +343,10 @@ export default function CaAuditAndReconPanel({
               Smart Stock Item SKU Splitting (By Rate Tier)
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              In your bills, scooters at ₹31,000, ₹32,000, ₹42,000, and ₹45,000
-              share the name <span className="font-mono">ELECTRIC SCOOTY</span>.
-              Enable rate-tier splitting so Tally creates separate Stock Item
-              SKUs for each price variant instead of averaging their inventory
-              cost together.
+              When identical stock item names are billed at different unit
+              prices across invoices, enabling rate-tier splitting creates
+              separate Tally Stock Item SKUs for each price variant instead of
+              averaging their inventory cost together.
             </p>
           </div>
 
