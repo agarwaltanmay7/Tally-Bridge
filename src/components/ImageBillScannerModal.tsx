@@ -15,6 +15,7 @@ import {
   ZoomOut,
   AlertCircle,
 } from 'lucide-react';
+import { safeFetchInvoiceExtraction } from '../utils/safeFetchJson';
 
 export interface StagedBillImage {
   id: string;
@@ -520,26 +521,15 @@ export default function ImageBillScannerModal({
         fileName: img.name,
       }));
 
-      const response = await fetch('/api/invoices/extract', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          images: imagesPayload,
-          fileName:
-            stagedImages.length === 1
-              ? stagedImages[0].name
-              : `${stagedImages.length} Bill Images`,
-          combineImagesAsSingleBill,
-          defaultVoucherType,
-        }),
+      const payload = await safeFetchInvoiceExtraction({
+        images: imagesPayload,
+        fileName:
+          stagedImages.length === 1
+            ? stagedImages[0].name
+            : `${stagedImages.length} Bill Images`,
+        combineImagesAsSingleBill,
+        defaultVoucherType,
       });
-
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(
-          payload.error || 'Failed to extract GST bill details from image(s).'
-        );
-      }
 
       if (Array.isArray(payload.invoices) && payload.invoices.length > 0) {
         onExtractSuccess(

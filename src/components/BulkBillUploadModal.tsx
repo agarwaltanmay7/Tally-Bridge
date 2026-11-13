@@ -26,6 +26,7 @@ import {
   TallyLedgerConfig,
 } from '../types/tally';
 import { generateTallyPrimeXml } from '../utils/tallyXmlGenerator';
+import { safeFetchInvoiceExtraction } from '../utils/safeFetchJson';
 
 export interface QueuedBillFile {
   id: string;
@@ -464,25 +465,14 @@ export default function BulkBillUploadModal({
       const fallbackVoucher: VoucherType =
         batchRole === 'supplier_sales' ? 'Sales' : 'Purchase';
 
-      const response = await fetch('/api/invoices/extract', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mimeType: qItem.file.type || 'application/pdf',
-          data: base64Data,
-          fileName: qItem.file.name,
-          defaultVoucherType: fallbackVoucher,
-          companyName: targetCompanyName.trim(),
-          companyGstin: targetCompanyGstin.trim().toUpperCase(),
-        }),
+      const payload = await safeFetchInvoiceExtraction({
+        mimeType: qItem.file.type || 'application/pdf',
+        data: base64Data,
+        fileName: qItem.file.name,
+        defaultVoucherType: fallbackVoucher,
+        companyName: targetCompanyName.trim(),
+        companyGstin: targetCompanyGstin.trim().toUpperCase(),
       });
-
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(
-          payload.error || `Extraction failed for ${qItem.file.name}`
-        );
-      }
 
       const rawList = Array.isArray(payload.invoices) ? payload.invoices : [];
       const mappedInvoices: TaxInvoice[] = rawList.map(

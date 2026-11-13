@@ -50,6 +50,7 @@ import {
   validateGstin,
   exportCaAuditWorkingPaperCsv,
 } from './utils/caAuditEngine';
+import { safeFetchInvoiceExtraction } from './utils/safeFetchJson';
 
 type ActiveSection =
   | 'invoices'
@@ -604,27 +605,16 @@ export default function App() {
           setUploadedPreviewMime(file.type || 'application/pdf');
         }
 
-        const response = await fetch('/api/invoices/extract', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            mimeType: file.type || 'application/pdf',
-            data: base64Data,
-            fileName: file.name,
-            defaultVoucherType,
-            companyName: tallyConfig.companyName.trim(),
-            companyGstin: (tallyConfig.companyGstin || '')
-              .trim()
-              .toUpperCase(),
-          }),
+        const payload = await safeFetchInvoiceExtraction({
+          mimeType: file.type || 'application/pdf',
+          data: base64Data,
+          fileName: file.name,
+          defaultVoucherType,
+          companyName: tallyConfig.companyName.trim(),
+          companyGstin: (tallyConfig.companyGstin || '')
+            .trim()
+            .toUpperCase(),
         });
-
-        const payload = await response.json();
-        if (!response.ok) {
-          throw new Error(
-            payload.error || `Failed to extract invoices from ${file.name}`
-          );
-        }
 
         if (Array.isArray(payload.invoices)) {
           payload.invoices.forEach((raw: any, idx: number) => {
