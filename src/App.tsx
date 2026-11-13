@@ -44,6 +44,7 @@ import {
   XmlExportMode,
   getPartyDetailsForVoucher,
   resolveStockItemName,
+  getXmlMastersSummary,
 } from './utils/tallyXmlGenerator';
 import {
   validateGstin,
@@ -145,11 +146,16 @@ export default function App() {
   const [isExtracting, setIsExtracting] = useState<boolean>(false);
   const [extractionStatus, setExtractionStatus] = useState<string>('');
   const [extractionError, setExtractionError] = useState<string | null>(null);
+  const [lastUploadedBatchCount, setLastUploadedBatchCount] =
+    useState<number>(0);
+  const [replaceOnDirectUpload, setReplaceOnDirectUpload] =
+    useState<boolean>(true);
   const [isImageScannerOpen, setIsImageScannerOpen] = useState<boolean>(false);
   const [isBulkModalOpen, setIsBulkModalOpen] = useState<boolean>(false);
   const [isDraggingOverTop, setIsDraggingOverTop] = useState<boolean>(false);
   const [imagePreviewZoom, setImagePreviewZoom] = useState<number>(1);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     try {
@@ -380,6 +386,10 @@ export default function App() {
     return generateTallyPrimeXml(invoicesForXml, tallyConfig, xmlExportMode);
   }, [invoicesForXml, tallyConfig, xmlExportMode]);
 
+  const xmlMastersSummary = useMemo(() => {
+    return getXmlMastersSummary(invoicesForXml, tallyConfig);
+  }, [invoicesForXml, tallyConfig]);
+
   const handleSelectCompanyProfile = (companyId: string) => {
     setActiveCompanyId(companyId);
     const found = allAvailableCompanies.find((c) => c.id === companyId);
@@ -534,6 +544,27 @@ export default function App() {
   const processMultipleFilesDirectly = async (files: FileList | File[]) => {
     if (!files || files.length === 0) return;
 
+    const validFiles: File[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const lower = f.name.toLowerCase();
+      const isPdf = f.type === 'application/pdf' || lower.endsWith('.pdf');
+      const isImg =
+        f.type.startsWith('image/') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp');
+      if (isPdf || isImg) validFiles.push(f);
+    }
+
+    if (validFiles.length === 0) {
+      setExtractionError(
+        'No supported PDF or Image files (.pdf, .jpg, .png, .webp) were found in the selection.'
+      );
+      return;
+    }
+
     setIsExtracting(true);
     setExtractionError(null);
     const defaultVoucherType: VoucherType =
@@ -541,11 +572,13 @@ export default function App() {
 
     try {
       const newlyExtracted: TaxInvoice[] = [];
+      let completedCount = 0;
+      let cursor = 0;
+      const concurrency = 3;
 
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+      const extractOneFile = async (file: File, fileIdx: number) => {
         setExtractionStatus(
-          `Reading "${file.name}" (${i + 1} of ${files.length}) with Gemini AI...`
+          `Bulk reading ${validFiles.length} file(s) in parallel (${completedCount + 1}/${validFiles.length}: "${file.name}")...`
         );
 
         const base64Data = await new Promise<string>((resolve, reject) => {
@@ -563,7 +596,7 @@ export default function App() {
         const isImageFile = (file.type || '').startsWith('image/');
         const fullDataUrl = `data:${file.type || 'image/jpeg'};base64,${base64Data}`;
 
-        if (i === 0) {
+        if (fileIdx === 0) {
           const objectUrl = isImageFile
             ? fullDataUrl
             : URL.createObjectURL(file);
@@ -595,7 +628,7 @@ export default function App() {
 
         if (Array.isArray(payload.invoices)) {
           payload.invoices.forEach((raw: any, idx: number) => {
-            const invId = `inv-${Date.now()}-${i}-${idx}`;
+            const invId = `inv-${Date.now()}-${fileIdx}-${idx}`;
             const lineItems: InvoiceLineItem[] = Array.isArray(raw.lineItems)
               ? raw.lineItems.map((li: any, lIdx: number) => ({
                   id: `${invId}-li-${lIdx}`,
@@ -691,10 +724,33 @@ export default function App() {
             });
           });
         }
-      }
+
+        completedCount++;
+        setExtractionStatus(
+          `Extracted ${completedCount} of ${validFiles.length} file(s) (${newlyExtracted.length} GST bills ready)...`
+        );
+      };
+
+      const worker = async () => {
+        while (cursor < validFiles.length) {
+          const idx = cursor++;
+          await extractOneFile(validFiles[idx], idx);
+        }
+      };
+
+      await Promise.all(
+        Array.from(
+          { length: Math.min(concurrency, validFiles.length) },
+          () => worker()
+        )
+      );
 
       if (newlyExtracted.length > 0) {
-        setInvoices((prev) => [...newlyExtracted, ...prev]);
+        setInvoices((prev) =>
+          replaceOnDirectUpload ? newlyExtracted : [...newlyExtracted, ...prev]
+        );
+        setReplaceOnDirectUpload(false);
+        setLastUploadedBatchCount(newlyExtracted.length);
         setActiveInvoiceId(newlyExtracted[0].id);
         setActiveSection('invoices');
       } else {
@@ -711,6 +767,9 @@ export default function App() {
       setExtractionStatus('');
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
+      }
+      if (folderInputRef.current) {
+        folderInputRef.current.value = '';
       }
     }
   };
@@ -1114,6 +1173,14 @@ export default function App() {
                 onChange={handleFileUpload}
                 className="hidden"
               />
+              <input
+                ref={folderInputRef}
+                type="file"
+                {...({ webkitdirectory: '', directory: '' } as any)}
+                multiple
+                onChange={handleFileUpload}
+                className="hidden"
+              />
 
               <button
                 type="button"
@@ -1122,7 +1189,7 @@ export default function App() {
                 className="apple-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Bulk Upload Multiple Bills</span>
+                <span>Bulk Upload Studio (PDFs / Folder / CSV)</span>
               </button>
 
               <button
@@ -1133,8 +1200,21 @@ export default function App() {
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>
-                  {isExtracting ? 'Extracting Bills...' : 'Quick Upload Files'}
+                  {isExtracting
+                    ? 'Bulk Extracting...'
+                    : 'Select Multiple Files'}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isExtracting}
+                onClick={() => folderInputRef.current?.click()}
+                className="apple-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                title="Upload an entire folder of PDF/Image bills at once"
+              >
+                <FolderPlus className="w-3.5 h-3.5 text-[#0071E3]" />
+                <span>Upload Folder</span>
               </button>
 
               <button
@@ -1145,16 +1225,6 @@ export default function App() {
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>Scan Bill Photo</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleStartFreshCompanyWorkspace}
-                className="apple-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
-                title="Clear existing bills and start a fresh batch for a new company"
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                <span>New Company Batch</span>
               </button>
             </div>
           </div>
@@ -1327,11 +1397,60 @@ export default function App() {
             </form>
           )}
 
-          {/* Extraction Progress or Error Banner */}
+          {/* Extraction Progress, Success, or Error Banner */}
           {isExtracting && (
             <div className="mt-4 flex items-center gap-3 px-4 py-3 bg-[#0071E3]/[0.06] border border-[#0071E3]/20 rounded-2xl text-xs text-[#1D1D1F]">
               <RefreshCw className="w-4 h-4 animate-spin text-[#0071E3] shrink-0" />
               <span className="font-medium">{extractionStatus}</span>
+            </div>
+          )}
+
+          {lastUploadedBatchCount > 0 && !isExtracting && (
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-[#34C759]/[0.1] border border-[#34C759]/30 rounded-2xl text-xs text-[#1D1D1F]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-6 h-6 rounded-full bg-[#34C759] text-white flex items-center justify-center shrink-0">
+                  <Check className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <span className="font-semibold text-[#1D8348]">
+                    Extracted {lastUploadedBatchCount}{' '}
+                    {lastUploadedBatchCount === 1 ? 'Bill' : 'Bills'} — Tally
+                    Prime XML Ready!
+                  </span>{' '}
+                  <span className="text-[#6E6E73]">
+                    All Party Ledgers, Stock Items (HSN), GST Ledgers, and
+                    Double-Entry Vouchers are generated and balanced.
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadXml()}
+                  className="apple-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>
+                    Download Tally XML ({invoicesForXml.length}{' '}
+                    {invoicesForXml.length === 1 ? 'Entry' : 'Entries'})
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('xml')}
+                  className="apple-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium cursor-pointer"
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  <span>Preview XML</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLastUploadedBatchCount(0)}
+                  className="text-xs text-[#86868B] hover:text-[#1D1D1F] px-1.5 cursor-pointer"
+                >
+                  Dismiss
+                </button>
+              </div>
             </div>
           )}
 
@@ -1351,8 +1470,184 @@ export default function App() {
             </div>
           )}
 
+          {/* 3-Step Direct Bill-to-Tally Prime Pipeline */}
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Step 1: Direct Bill Dropzone */}
+            <div
+              onClick={() => !isExtracting && fileInputRef.current?.click()}
+              className="apple-subcard p-4 border-2 border-dashed border-[#0071E3]/30 hover:border-[#0071E3] hover:bg-[#0071E3]/[0.02] transition-all cursor-pointer flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0071E3]">
+                    <span>Step 1 · Bulk Upload Bills</span>
+                  </span>
+                  <span className="text-[11px] text-[#6E6E73]">
+                    PDFs · Folder · CSV
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-2xl bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center shrink-0">
+                    <Upload className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-[#1D1D1F]">
+                      Drop Multiple Purchase or Sales Bills
+                    </div>
+                    <div className="text-xs text-[#6E6E73]">
+                      Select 10+ PDF/Photo bills, a folder, or CSV/Excel
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className="mt-3 pt-2.5 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={replaceOnDirectUpload}
+                    onChange={(e) => setReplaceOnDirectUpload(e.target.checked)}
+                    className="rounded"
+                  />
+                  <span>Fresh batch</span>
+                </label>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => folderInputRef.current?.click()}
+                    className="text-[#0071E3] font-medium hover:underline cursor-pointer"
+                  >
+                    Upload Folder
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsBulkModalOpen(true)}
+                    className="text-[#0071E3] font-semibold hover:underline cursor-pointer"
+                  >
+                    Bulk Studio / CSV
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Step 2: What This XML Automatically Enters in Tally Prime */}
+            <div className="apple-subcard p-4 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1D8348]">
+                    Step 2 · Auto-Created Tally Entries
+                  </span>
+                  <span className="text-[11px] font-mono text-[#1D8348] font-medium">
+                    Dr = Cr Verified
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-white rounded-xl p-2.5 border border-black/[0.05]">
+                    <div className="text-[11px] text-[#6E6E73]">
+                      Vouchers to Post
+                    </div>
+                    <div className="font-mono font-semibold text-sm text-[#1D1D1F]">
+                      {xmlMastersSummary.voucherCount} Entries
+                    </div>
+                    <div className="text-[10px] text-[#86868B]">
+                      {xmlMastersSummary.purchaseVoucherCount} Purchase ·{' '}
+                      {xmlMastersSummary.salesVoucherCount} Sales
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl p-2.5 border border-black/[0.05]">
+                    <div className="text-[11px] text-[#6E6E73]">
+                      Party Ledgers
+                    </div>
+                    <div className="font-mono font-semibold text-sm text-[#1D1D1F]">
+                      {xmlMastersSummary.partyLedgers.length} Parties
+                    </div>
+                    <div className="text-[10px] text-[#86868B] truncate">
+                      With GSTIN &amp; Bill-wise Ref
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl p-2.5 border border-black/[0.05]">
+                    <div className="text-[11px] text-[#6E6E73]">
+                      Stock Items &amp; HSN
+                    </div>
+                    <div className="font-mono font-semibold text-sm text-[#1D1D1F]">
+                      {xmlMastersSummary.stockItems.length} Items
+                    </div>
+                    <div className="text-[10px] text-[#86868B]">
+                      Auto-creates Units &amp; Slabs
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-xl p-2.5 border border-black/[0.05]">
+                    <div className="text-[11px] text-[#6E6E73]">
+                      Tax &amp; Trade Ledgers
+                    </div>
+                    <div className="font-mono font-semibold text-sm text-[#1D1D1F]">
+                      {xmlMastersSummary.tradeLedgers.length +
+                        xmlMastersSummary.taxAndAdditionalLedgers.length}{' '}
+                      Ledgers
+                    </div>
+                    <div className="text-[10px] text-[#86868B]">
+                      IGST, CGST, SGST, R/off
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Step 3: 1-Click Export & Import in Tally Prime */}
+            <div className="apple-subcard p-4 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1D1D1F]">
+                    Step 3 · Import Directly in Tally Prime
+                  </span>
+                  <span className="text-[11px] font-mono text-[#6E6E73]">
+                    Alt + O
+                  </span>
+                </div>
+                <div className="mt-1.5 text-lg font-semibold font-mono tabular-nums text-[#1D8348]">
+                  {formatINR(summaryMetrics.totalGrand)}
+                </div>
+                <p className="text-[11px] text-[#6E6E73] leading-relaxed mt-0.5">
+                  In Tally Prime, press{' '}
+                  <span className="font-mono font-semibold text-[#1D1D1F]">
+                    Alt + O (Import) &rarr; Transactions
+                  </span>{' '}
+                  and select this XML file. It automatically creates missing
+                  Ledgers/Items and books all entries.
+                </p>
+              </div>
+
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={invoicesForXml.length === 0}
+                  onClick={() => handleDownloadXml()}
+                  className="apple-btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>
+                    Download Tally XML ({invoicesForXml.length})
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveSection('xml')}
+                  className="apple-btn-secondary inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium cursor-pointer"
+                  title="Preview XML & Import Instructions"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>XML</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* 4-Column Apple Card Financial KPI Strip */}
-          <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="apple-subcard p-4">
               <div className="text-xs text-[#6E6E73]">
                 Selected Vouchers for XML
@@ -3499,6 +3794,7 @@ export default function App() {
         currentCompanyName={tallyConfig.companyName}
         currentCompanyGstin={tallyConfig.companyGstin || ''}
         defaultRole={tallyConfig.defaultRole}
+        tallyConfig={tallyConfig}
         onBatchComplete={(newInvoices, replaceExisting, companyUpdate) => {
           if (companyUpdate) {
             setTallyConfig((prev) => ({
@@ -3536,6 +3832,8 @@ export default function App() {
           }
           if (newInvoices.length > 0) {
             setActiveInvoiceId(newInvoices[0].id);
+            setLastUploadedBatchCount(newInvoices.length);
+            setReplaceOnDirectUpload(false);
           }
           setActiveSection('invoices');
         }}
@@ -3638,9 +3936,13 @@ export default function App() {
           );
 
           if (mapped.length > 0) {
-            setInvoices((prev) => [...mapped, ...prev]);
+            setInvoices((prev) =>
+              replaceOnDirectUpload ? mapped : [...mapped, ...prev]
+            );
+            setReplaceOnDirectUpload(false);
+            setLastUploadedBatchCount(mapped.length);
             setActiveInvoiceId(mapped[0].id);
-            setActiveSection('inspector');
+            setActiveSection('invoices');
           }
         }}
       />

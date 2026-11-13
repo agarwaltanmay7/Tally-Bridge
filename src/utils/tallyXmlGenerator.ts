@@ -267,8 +267,119 @@ export function verifyVoucherBalance(
   };
 }
 
+export interface XmlMastersSummary {
+  partyLedgers: Array<{
+    name: string;
+    parentGroup: string;
+    gstin: string;
+    state: string;
+  }>;
+  tradeLedgers: Array<{ name: string; parentGroup: string }>;
+  taxAndAdditionalLedgers: Array<{ name: string; parentGroup: string }>;
+  stockItems: Array<{
+    name: string;
+    unit: string;
+    hsnSac: string;
+    gstRate: number;
+  }>;
+  units: string[];
+  voucherCount: number;
+  purchaseVoucherCount: number;
+  salesVoucherCount: number;
+}
+
+export function getXmlMastersSummary(
+  invoices: TaxInvoice[],
+  config: TallyLedgerConfig
+): XmlMastersSummary {
+  const units = new Set<string>();
+  const stockItems = new Map<
+    string,
+    { name: string; unit: string; hsnSac: string; gstRate: number }
+  >();
+  const partyLedgers = new Map<
+    string,
+    {
+      name: string;
+      parentGroup: string;
+      gstin: string;
+      state: string;
+    }
+  >();
+  const tradeLedgers = new Map<string, { name: string; parentGroup: string }>();
+
+  let purchaseVoucherCount = 0;
+  let salesVoucherCount = 0;
+
+  for (const inv of invoices) {
+    if (inv.voucherType === 'Sales' || inv.voucherType === 'Credit Note') {
+      salesVoucherCount++;
+    } else {
+      purchaseVoucherCount++;
+    }
+
+    const party = getPartyDetailsForVoucher(inv);
+    if (party.partyName && !partyLedgers.has(party.partyName)) {
+      partyLedgers.set(party.partyName, {
+        name: party.partyName,
+        parentGroup: party.parentGroup,
+        gstin: party.partyGstin,
+        state: party.partyState,
+      });
+    }
+
+    const tradeParent =
+      inv.voucherType === 'Sales' || inv.voucherType === 'Credit Note'
+        ? 'Sales Accounts'
+        : 'Purchase Accounts';
+
+    for (const item of inv.lineItems) {
+      const tlName = getTradeLedgerName(inv, config, item.gstRate);
+      if (!tradeLedgers.has(tlName)) {
+        tradeLedgers.set(tlName, {
+          name: tlName,
+          parentGroup: tradeParent,
+        });
+      }
+
+      const unitCode = (item.unit || 'PCS').trim().toUpperCase();
+      units.add(unitCode);
+      const itemName = resolveStockItemName(item, config);
+      if (itemName && !stockItems.has(itemName)) {
+        stockItems.set(itemName, {
+          name: itemName,
+          unit: unitCode,
+          hsnSac: item.hsnSac.trim(),
+          gstRate: item.gstRate || 5,
+        });
+      }
+    }
+  }
+
+  const taxAndAdditionalLedgers = [
+    { name: config.igstLedger.trim(), parentGroup: 'Duties & Taxes (IGST)' },
+    { name: config.cgstLedger.trim(), parentGroup: 'Duties & Taxes (CGST)' },
+    { name: config.sgstLedger.trim(), parentGroup: 'Duties & Taxes (SGST)' },
+    {
+      name: config.roundOffLedger.trim(),
+      parentGroup: 'Indirect Expenses (Round Off)',
+    },
+  ].filter((l) => Boolean(l.name));
+
+  return {
+    partyLedgers: Array.from(partyLedgers.values()),
+    tradeLedgers: Array.from(tradeLedgers.values()),
+    taxAndAdditionalLedgers,
+    stockItems: Array.from(stockItems.values()),
+    units: Array.from(units),
+    voucherCount: invoices.length,
+    purchaseVoucherCount,
+    salesVoucherCount,
+  };
+}
+
 /**
- * Generates Master XML blocks (UNIT, STOCKITEM, LEDGER) for all referenced entities
+ * Generates Master XML blocks (UNIT, STOCKGROUP, STOCKITEM, LEDGER) for all referenced entities
  * so Tally Prime imports the XML cleanly without missing-master errors.
  */
 function generateMastersXmlMessages(
@@ -334,6 +445,23 @@ function generateMastersXmlMessages(
 
   const messages: string[] = [];
 
+  // 0. Custom Stock Group (if not Primary)
+  const customStockGroup = (config.stockGroup || 'Primary').trim();
+  if (
+    customStockGroup &&
+    customStockGroup.toLowerCase() !== 'primary' &&
+    customStockGroup !== '&#4; Primary'
+  ) {
+    messages.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
+          <STOCKGROUP NAME="${escapeXml(customStockGroup)}" ACTION="Create">
+            <NAME.LIST TYPE="String">
+              <NAME>${escapeXml(customStockGroup)}</NAME>
+            </NAME.LIST>
+            <PARENT>&#4; Primary</PARENT>
+          </STOCKGROUP>
+        </TALLYMESSAGE>`);
+  }
+
   // 1. Units of Measure
   for (const unit of units) {
     messages.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
@@ -346,13 +474,19 @@ function generateMastersXmlMessages(
   }
 
   // 2. Stock Items with GST & HSN metadata
+  const stockParentXml =
+    !customStockGroup || customStockGroup.toLowerCase() === 'primary'
+      ? '&#4; Primary'
+      : escapeXml(customStockGroup);
+
   for (const item of stockItems.values()) {
+    const halfRate = Number((item.gstRate / 2).toFixed(2));
     messages.push(`        <TALLYMESSAGE xmlns:UDF="TallyUDF">
           <STOCKITEM NAME="${escapeXml(item.name)}" ACTION="Create">
             <NAME.LIST TYPE="String">
               <NAME>${escapeXml(item.name)}</NAME>
             </NAME.LIST>
-            <PARENT>${escapeXml(config.stockGroup || 'Primary')}</PARENT>
+            <PARENT>${stockParentXml}</PARENT>
             <BASEUNITS>${escapeXml(item.unit)}</BASEUNITS>
             <GSTAPPLICABLE>&#4; Applicable</GSTAPPLICABLE>
             <GSTTYPEOFSUPPLY>Goods</GSTTYPEOFSUPPLY>
@@ -361,6 +495,30 @@ function generateMastersXmlMessages(
               <HSNCODE>${escapeXml(item.hsnSac)}</HSNCODE>
               <SRCOFHSNDETAILS>Specify Details Here</SRCOFHSNDETAILS>
             </HSNDETAILS.LIST>
+            <GSTDETAILS.LIST>
+              <APPLICABLEFROM>20250401</APPLICABLEFROM>
+              <CALCULATIONTYPE>On Value</CALCULATIONTYPE>
+              <HSNCODE>${escapeXml(item.hsnSac)}</HSNCODE>
+              <TAXABILITY>Taxable</TAXABILITY>
+              <STATEWISEDETAILS.LIST>
+                <STATENAME>&#4; Any</STATENAME>
+                <RATEDETAILS.LIST>
+                  <GSTRATEDUTYHEAD>Central Tax</GSTRATEDUTYHEAD>
+                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                  <GSTRATE>${halfRate}</GSTRATE>
+                </RATEDETAILS.LIST>
+                <RATEDETAILS.LIST>
+                  <GSTRATEDUTYHEAD>State Tax</GSTRATEDUTYHEAD>
+                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                  <GSTRATE>${halfRate}</GSTRATE>
+                </RATEDETAILS.LIST>
+                <RATEDETAILS.LIST>
+                  <GSTRATEDUTYHEAD>Integrated Tax</GSTRATEDUTYHEAD>
+                  <GSTRATEVALUATIONTYPE>Based on Value</GSTRATEVALUATIONTYPE>
+                  <GSTRATE>${item.gstRate}</GSTRATE>
+                </RATEDETAILS.LIST>
+              </STATEWISEDETAILS.LIST>
+            </GSTDETAILS.LIST>
           </STOCKITEM>
         </TALLYMESSAGE>`);
   }
@@ -396,6 +554,7 @@ function generateMastersXmlMessages(
             </NAME.LIST>
             <PARENT>${escapeXml(tl.parentGroup)}</PARENT>
             <AFFECTSSTOCK>Yes</AFFECTSSTOCK>
+            <ISGSTAPPLICABLE>Yes</ISGSTAPPLICABLE>
             <GSTAPPLICABLE>&#4; Applicable</GSTAPPLICABLE>
             <GSTTYPEOFSUPPLY>Goods</GSTTYPEOFSUPPLY>
           </LEDGER>
@@ -669,6 +828,7 @@ export function generateTallyPrimeXml(
   const staticVariablesXml = config.companyName.trim()
     ? `        <STATICVARIABLES>
           <SVCURRENTCOMPANY>${escapeXml(config.companyName.trim())}</SVCURRENTCOMPANY>
+          <IMPORTDUPS>@@DUPCOMBINE</IMPORTDUPS>
         </STATICVARIABLES>`
     : `        <STATICVARIABLES>
           <IMPORTDUPS>@@DUPCOMBINE</IMPORTDUPS>
