@@ -51,8 +51,10 @@ import {
   exportCaAuditWorkingPaperCsv,
 } from './utils/caAuditEngine';
 import { safeFetchInvoiceExtraction } from './utils/safeFetchJson';
+import AiBillToTallyConverter from './components/AiBillToTallyConverter';
 
 type ActiveSection =
+  | 'ai_converter'
   | 'invoices'
   | 'inspector'
   | 'audit'
@@ -130,7 +132,8 @@ export default function App() {
   const [activeInvoiceId, setActiveInvoiceId] = useState<string>(
     () => PRELOADED_INVOICES[0]?.id || ''
   );
-  const [activeSection, setActiveSection] = useState<ActiveSection>('invoices');
+  const [activeSection, setActiveSection] =
+    useState<ActiveSection>('ai_converter');
   const [voucherFilter, setVoucherFilter] = useState<'ALL' | VoucherType>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [xmlExportMode, setXmlExportMode] = useState<XmlExportMode>('combined');
@@ -1036,8 +1039,19 @@ export default function App() {
           TallyBridge
         </a>
 
-        {/* Zone 2: Apple Segmented Control Navigation (5 single-line items) */}
+        {/* Zone 2: Apple Segmented Control Navigation */}
         <nav className="hidden md:flex items-center apple-segmented">
+          <button
+            type="button"
+            onClick={() => setActiveSection('ai_converter')}
+            className={`px-3.5 py-1 text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              activeSection === 'ai_converter'
+                ? 'apple-segment-active font-medium'
+                : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+            }`}
+          >
+            AI Bill to Tally XML
+          </button>
           <button
             type="button"
             onClick={() => setActiveSection('invoices')}
@@ -1693,6 +1707,7 @@ export default function App() {
         <div className="flex md:hidden items-center apple-segmented overflow-x-auto">
           {(
             [
+              ['ai_converter', 'AI Bill to XML'],
               ['invoices', 'Register'],
               ['inspector', 'Inspector'],
               ['audit', 'CA Audit & 2B'],
@@ -1714,6 +1729,9 @@ export default function App() {
             </button>
           ))}
         </div>
+
+        {/* SECTION 0: AI BILL TO TALLY XML CONVERTER */}
+        {activeSection === 'ai_converter' && <AiBillToTallyConverter />}
 
         {/* SECTION 1: INVOICE REGISTER + QUICK INSPECTOR */}
         {activeSection === 'invoices' && (
